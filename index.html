@@ -189,7 +189,8 @@
   .lesson-link{display:flex;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:12px;padding:9px 11px;color:var(--ink);font-size:.93rem;align-items:flex-start;line-height:1.45}
   .lesson-link:hover{background:var(--surface2)}
   .lesson-link[aria-current="true"]{background:var(--accent-soft);border-color:transparent;font-weight:600}
-  .lesson-link .ref{font-family:"DM Sans",sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--clay);flex:none;margin-top:3px}
+  .lesson-link .ref{display:inline-flex;align-items:center;gap:4px;font-family:"DM Sans",sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums;color:var(--clay);background:var(--clay-soft);border-radius:7px;padding:2.5px 7px 2.5px 5px;flex:none;margin-top:1px;white-space:nowrap}
+  .lesson-link .ref svg{width:11px;height:11px}
   .lesson-link .tick{margin-left:auto;flex:none;color:var(--accent);font-weight:800;font-size:.82rem}
   .side-mod{margin-bottom:8px}
   .side-mod > button.mod-head{display:flex;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:13px 15px;font-weight:700;font-size:.94rem;color:var(--ink);gap:11px;align-items:center;box-shadow:var(--shadow)}
@@ -198,7 +199,10 @@
   .side-mod.open .lessons{display:block}
   .reader{background:var(--surface);border:1px solid var(--line-soft);border-radius:24px;padding:40px 44px;box-shadow:var(--shadow)}
   @media (max-width:640px){ .reader{padding:26px 20px} }
-  .reader .crumb{font-family:"DM Sans",sans-serif;font-size:.74rem;font-weight:700;color:var(--clay);letter-spacing:.09em;text-transform:uppercase;margin-bottom:12px}
+  .reader .crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:"DM Sans",sans-serif;font-size:.74rem;font-weight:700;color:var(--clay);letter-spacing:.09em;text-transform:uppercase;margin-bottom:12px}
+  .reader .crumb .crumb-ref{display:inline-flex;align-items:center;gap:5px}
+  .reader .crumb .crumb-ref svg{width:13px;height:13px}
+  .reader .crumb .sep{opacity:.5;font-weight:400}
   .reader h2{font-family:"Newsreader",Georgia,serif;font-size:2rem;font-weight:600;letter-spacing:-.015em;line-height:1.18;margin:0 0 8px}
   .reader .src{color:var(--ink2);font-size:.94rem;margin:0 0 24px;line-height:1.6}
   .reader .body p{margin:0 0 16px;font-size:1.04rem;line-height:1.75;color:var(--ink)}
@@ -495,7 +499,7 @@
   <!-- ================= LIBRARY ================= -->
   <section class="view" id="view-library">
     <div class="lib-tabs" role="tablist" aria-label="Library">
-      <button class="lib-tab" data-lib="artifacts" aria-selected="true"><i data-lucide="files"></i>Artifacts (§4.6)</button>
+      <button class="lib-tab" data-lib="artifacts" aria-selected="true"><i data-lucide="files"></i>Artifacts · Section 4.6</button>
       <button class="lib-tab" data-lib="glossary" aria-selected="false"><i data-lucide="book-a"></i>Glossary</button>
       <button class="lib-tab" data-lib="acronyms" aria-selected="false"><i data-lucide="case-upper"></i>Acronyms</button>
       <button class="lib-tab" data-lib="formulas" aria-selected="false"><i data-lucide="sigma"></i>Formulas</button>
@@ -540,6 +544,23 @@ var totalMinutes = flatLessons.reduce(function(s,fl){ return s+fl.lesson.minutes
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function icon(name){ return '<i data-lucide="'+name+'"></i>'; }
+/* Chapter references: the guidebook's § glyph is replaced by a Lucide icon
+   chip — book-marked for numbered sections, paperclip for appendices,
+   book-a for the glossary — shown with the bare number. In running prose
+   (module source lines) the § is spelled out as "Section". */
+function refNum(ref){ return String(ref == null ? "" : ref).replace(/^§\s*/, ""); }
+function refIcon(ref){
+  var n = refNum(ref);
+  if(/^App\./.test(n)) return "paperclip";
+  if(n === "Glossary") return "book-a";
+  return "book-marked";
+}
+function refChip(ref){ return '<span class="ref">' + icon(refIcon(ref)) + '<span>' + esc(refNum(ref)) + '</span></span>'; }
+function sectionLabel(ref){
+  var n = refNum(ref);
+  return /^\d/.test(n) ? "Section " + n : n;
+}
+function prettySource(s){ return String(s == null ? "" : s).replace(/§\s*/g, "Section "); }
 function refreshIcons(){ if(window.lucide){ try{ window.lucide.createIcons(); }catch(e){} } }
 var _iconTimer = null;
 if(window.MutationObserver){
@@ -587,7 +608,7 @@ function stat(b, s){ return '<div class="stat"><b>'+b+'</b><span>'+s+'</span></d
     html += '<div class="part"><h3>'+esc(p)+'</h3><div class="mod-grid">';
     MODULES.filter(function(m){ return m.part===p; }).forEach(function(m){
       var done = m.lessons.filter(function(l){ return state.completed[l.id]; }).length;
-      html += '<button class="mod-card" data-open-module="'+m.id+'"><span class="mod-num">'+m.number+'</span><span><h4>'+esc(m.title)+'</h4><p>'+esc(m.source)+'</p><span class="meta">'+m.lessons.length+' lessons · '+m.lessons.reduce(function(s,l){return s+l.minutes;},0)+' min · feeds '+m.eco.map(function(e){return ECO_LABELS[e];}).join(", ")+'</span></span>'+(done? '<span class="done-badge">'+done+'/'+m.lessons.length+' done</span>':'')+'</button>';
+      html += '<button class="mod-card" data-open-module="'+m.id+'"><span class="mod-num">'+m.number+'</span><span><h4>'+esc(m.title)+'</h4><p>'+esc(prettySource(m.source))+'</p><span class="meta">'+m.lessons.length+' lessons · '+m.lessons.reduce(function(s,l){return s+l.minutes;},0)+' min · feeds '+m.eco.map(function(e){return ECO_LABELS[e];}).join(", ")+'</span></span>'+(done? '<span class="done-badge">'+done+'/'+m.lessons.length+' done</span>':'')+'</button>';
     });
     html += '</div></div>';
   });
@@ -637,9 +658,9 @@ function renderCourseSide(){
       '<button class="mod-head" data-toggle-mod="'+m.id+'"><span class="mod-num">'+m.number+'</span><span style="flex:1">'+esc(m.title)+'</span><span class="mono" style="font-size:.75rem;color:var(--ink2)">'+done+'/'+m.lessons.length+'</span></button>' +
       '<div class="lessons">' +
       m.lessons.map(function(l){
-        return '<button class="lesson-link" data-lesson="'+l.id+'" aria-current="'+(state.currentLesson===l.id)+'"><span class="ref">'+esc(l.ref)+'</span><span>'+esc(l.title)+'</span>'+(state.completed[l.id]?'<span class="tick">'+icon("check")+'</span>':'')+'</button>';
+        return '<button class="lesson-link" data-lesson="'+l.id+'" aria-current="'+(state.currentLesson===l.id)+'">'+refChip(l.ref)+'<span>'+esc(l.title)+'</span>'+(state.completed[l.id]?'<span class="tick">'+icon("check")+'</span>':'')+'</button>';
       }).join("") +
-      '<button class="lesson-link" data-checkpoint="'+m.id+'"><span class="ref">QUIZ</span><span style="font-weight:600">Chapter checkpoint</span></button>' +
+      '<button class="lesson-link" data-checkpoint="'+m.id+'"><span class="ref">'+icon("clipboard-check")+'<span>Quiz</span></span><span style="font-weight:600">Chapter checkpoint</span></button>' +
       '</div></div>';
   });
   document.getElementById("courseSide").innerHTML = html;
@@ -664,9 +685,9 @@ function renderReader(){
   var next = idx<flatLessons.length-1 ? flatLessons[idx+1] : null;
   var done = !!state.completed[l.id];
   document.getElementById("reader").innerHTML =
-    '<div class="crumb">MODULE '+m.number+' · '+esc(l.ref)+' · '+l.minutes+' MIN READ</div>' +
+    '<div class="crumb"><span>Module '+m.number+'</span><span class="sep" aria-hidden="true">·</span><span class="crumb-ref">'+icon(refIcon(l.ref))+esc(sectionLabel(l.ref))+'</span><span class="sep" aria-hidden="true">·</span><span>'+l.minutes+' min read</span></div>' +
     '<h2>'+esc(l.title)+'</h2>' +
-    '<p class="src">From '+esc(m.source)+' — feeds the '+m.eco.map(function(e){return ECO_LABELS[e];}).join(" &amp; ")+' domain'+(m.eco.length>1?"s":"")+'.</p>' +
+    '<p class="src">From '+esc(prettySource(m.source))+' — feeds the '+m.eco.map(function(e){return ECO_LABELS[e];}).join(" &amp; ")+' domain'+(m.eco.length>1?"s":"")+'.</p>' +
     '<div class="body">'+ l.body.map(function(p){ return "<p>"+esc(p)+"</p>"; }).join("") +'</div>' +
     '<div class="kp"><h3>'+icon("bookmark")+'Key points to retain</h3><ul>'+ l.keyPoints.map(function(k){ return "<li>"+esc(k)+"</li>"; }).join("") +'</ul></div>' +
     '<div class="tip"><span class="tip-head" style="font-weight:700;color:var(--amber);display:inline-flex;vertical-align:-3px;margin-right:6px">'+icon("lightbulb")+'Exam lens</span>'+esc(l.examTip)+'</div>' +
@@ -873,7 +894,7 @@ function renderLib(){
   if(libTab === "artifacts"){
     body.innerHTML =
       '<div class="search-row"><input type="search" id="artSearch" placeholder="Search artifacts — try “risk”, “baseline”, “charter”…" aria-label="Search artifacts" />' +
-      '<select id="artCat" aria-label="Category"><option value="">All categories (§4.6)</option>'+ D.ARTIFACT_CATEGORIES.map(function(c){ return '<option>'+esc(c)+'</option>'; }).join("") +'</select></div>' +
+      '<select id="artCat" aria-label="Category"><option value="">All categories (Section 4.6)</option>'+ D.ARTIFACT_CATEGORIES.map(function(c){ return '<option>'+esc(c)+'</option>'; }).join("") +'</select></div>' +
       '<div class="lib-grid" id="artGrid"></div>';
     var draw = function(){
       var term = document.getElementById("artSearch").value.toLowerCase(), cat = document.getElementById("artCat").value;
