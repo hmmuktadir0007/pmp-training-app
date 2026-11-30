@@ -4,35 +4,59 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
-<title>PMP Training App — Public Edition</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231E4D36'/%3E%3Cpath d='M14 30V10h7.4c4 0 7 2.6 7 6.3 0 3.6-2.8 6-6.6 6h-4.6' stroke='%23FFF9EC' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='27' r='3' fill='%23C97A3D'/%3E%3C/svg%3E" />
+<title>PMP Prep — PMP Course &amp; Exam Simulator</title>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500;1,6..72,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
 <style>
+  /* ===== shadcn/ui design tokens — Warm Study Studio palette mapped onto
+     shadcn's semantic variables (background, card, primary, muted, border,
+     input, ring…) so components follow the shadcn/ui system throughout. ===== */
   :root{
-    --bg:#FAF4E8; --surface:#FFFEF9; --surface2:#F2E9D5; --ink:#1D2B22; --ink2:#5F6F62;
-    --line:#E2D4B8; --line-soft:#EDE3CC;
-    --accent:#1E4D36; --accent-hover:#173E2B; --accent-ink:#FFF9EC; --accent-soft:#E3EDDC;
+    --background:#FAF4E8; --foreground:#1D2B22;
+    --card:#FFFEF9; --card-foreground:#1D2B22;
+    --popover:#FFFEF9; --popover-foreground:#1D2B22;
+    --primary:#1E4D36; --primary-foreground:#FFF9EC;
+    --secondary:#F2E9D5; --secondary-foreground:#1D2B22;
+    --muted:#F2E9D5; --muted-foreground:#5F6F62;
+    --accent-ui:#E3EDDC; --accent-foreground:#1E4D36;
+    --destructive:#A63D2E; --destructive-foreground:#FFF9EC;
+    --border:#E2D4B8; --input:#E2D4B8; --ring:#1E4D36;
+    --radius:0.75rem;
+    /* legacy aliases — existing components resolve through the tokens above */
+    --bg:var(--background); --surface:var(--card); --surface2:var(--secondary); --ink:var(--foreground); --ink2:var(--muted-foreground);
+    --line:var(--border); --line-soft:#EDE3CC;
+    --accent:var(--primary); --accent-hover:#173E2B; --accent-ink:var(--primary-foreground); --accent-soft:var(--accent-ui);
     --sage:#7A9A7E; --sage-soft:#EAF0E2;
     --amber:#96690F; --amber-soft:#FCEFCB; --clay:#B85C2E; --clay-soft:#FAE8D8;
-    --red:#A63D2E; --red-soft:#F9E6DD;
+    --red:var(--destructive); --red-soft:#F9E6DD;
     --blue:#2F5D50; --blue-soft:#DFECE4;
-    --shadow:0 1px 0 rgba(30,77,54,.04),0 12px 32px rgba(84,62,28,.07);
-    --shadow-lift:0 2px 0 rgba(30,77,54,.04),0 18px 40px rgba(84,62,28,.10);
-    --radius:20px; --radius-sm:14px;
+    --shadow:0 1px 2px rgba(30,77,54,.06),0 1px 3px rgba(84,62,28,.05);
+    --shadow-lift:0 4px 16px rgba(84,62,28,.10),0 1px 3px rgba(30,77,54,.06);
+    --radius-sm:10px;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#151B17; --surface:#1E2821; --surface2:#2A362D; --ink:#EFEAD9; --ink2:#A8B5A6;
-      --line:#37473B; --line-soft:#2E3D33;
-      --accent:#8CC9A3; --accent-hover:#A5D8B8; --accent-ink:#14231A; --accent-soft:#243A2C;
+      --background:#151B17; --foreground:#EFEAD9;
+      --card:#1E2821; --card-foreground:#EFEAD9;
+      --popover:#1E2821; --popover-foreground:#EFEAD9;
+      --primary:#8CC9A3; --primary-foreground:#14231A;
+      --secondary:#2A362D; --secondary-foreground:#EFEAD9;
+      --muted:#2A362D; --muted-foreground:#A8B5A6;
+      --accent-ui:#243A2C; --accent-foreground:#EFEAD9;
+      --destructive:#E88A76; --destructive-foreground:#2A140E;
+      --border:#37473B; --input:#37473B; --ring:#8CC9A3;
+      --bg:var(--background); --surface:var(--card); --surface2:var(--secondary); --ink:var(--foreground); --ink2:var(--muted-foreground);
+      --line:var(--border); --line-soft:#2E3D33;
+      --accent:var(--primary); --accent-hover:#A5D8B8; --accent-ink:var(--primary-foreground); --accent-soft:var(--accent-ui);
       --sage:#8FAF93; --sage-soft:#24352A;
       --amber:#E3B85C; --amber-soft:#3A3018; --clay:#E89A6B; --clay-soft:#3D2A1E;
-      --red:#E88A76; --red-soft:#3D241E;
+      --red:var(--destructive); --red-soft:#3D241E;
       --blue:#8FC0AC; --blue-soft:#22382F;
-      --shadow:0 12px 32px rgba(0,0,0,.28);
-      --shadow-lift:0 18px 40px rgba(0,0,0,.35);
+      --shadow:0 1px 2px rgba(0,0,0,.30);
+      --shadow-lift:0 8px 24px rgba(0,0,0,.35);
     }
   }
   *{box-sizing:border-box}
@@ -47,25 +71,39 @@
   .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
   @media (max-width:640px){ .wrap{padding:0 18px} body{font-size:16.5px} }
 
-  /* ---------- header / nav ---------- */
-  header{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
-  .nav{display:flex;align-items:center;gap:16px;padding:14px 0;flex-wrap:wrap}
-  .brand{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:1.35rem;letter-spacing:-.01em;margin-right:auto;display:flex;align-items:center;gap:10px;color:var(--ink)}
-  .brand .tag{font-family:"DM Sans",sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;background:var(--amber-soft);color:var(--amber);border:none;border-radius:999px;padding:4px 10px}
-  .tabs{display:flex;gap:2px;flex-wrap:wrap}
-  .tab{border:none;background:transparent;color:var(--ink2);border-radius:999px;padding:9px 15px;font-weight:600;font-size:.94rem;transition:background .18s ease,color .18s ease}
-  .tab:hover{color:var(--ink);background:var(--surface2)}
-  .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
-  .profile-chip{display:none;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 14px 4px 4px;font-weight:600;font-size:.92rem}
-  .profile-chip .avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.86rem}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600;padding:12px 22px;font-size:.97rem;text-decoration:none;transition:background .18s ease,transform .18s ease,box-shadow .18s ease;line-height:1.25}
-  .btn:hover{background:var(--accent-hover);box-shadow:var(--shadow)}
-  .btn.ghost{background:transparent;color:var(--accent)}
-  .btn.ghost:hover{background:var(--accent-soft)}
-  .btn.plain{background:var(--surface);border-color:var(--line);color:var(--ink)}
-  .btn.plain:hover{background:var(--surface2);box-shadow:none}
-  .btn.small{padding:8px 16px;font-size:.9rem;min-height:2.4rem}
+  /* ---------- header / nav (shadcn/ui) ---------- */
+  header{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--background) 92%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
+  /* Logo lockup — designed mark: deep-forest rounded tile, cream “P” stem
+     whose bowl resolves into the pass mark, terracotta point for the target. */
+  .brand{margin-right:auto;display:flex;align-items:center;gap:11px;color:var(--foreground);text-decoration:none}
+  .logo-mark{flex:none;width:40px;height:40px;border-radius:11px;background:var(--primary);display:grid;place-items:center;box-shadow:0 1px 2px rgba(30,77,54,.25)}
+  @media (prefers-color-scheme: dark){ .logo-mark{background:#22392B;box-shadow:inset 0 0 0 1px var(--border)} }
+  .logo-type{display:flex;flex-direction:column;line-height:1.05}
+  .logo-type .wordmark{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:1.32rem;letter-spacing:-.015em;color:var(--foreground)}
+  .logo-type .wordmark em{font-style:italic;color:var(--primary)}
+  @media (prefers-color-scheme: dark){ .logo-type .wordmark em{color:var(--primary)} }
+  .logo-type .sub{font-size:.6rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-foreground);margin-top:3px}
+  .tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--muted);border-radius:calc(var(--radius) + 2px);padding:4px}
+  .tab{border:none;background:transparent;color:var(--muted-foreground);border-radius:var(--radius);padding:7px 13px;font-weight:500;font-size:.9rem;display:inline-flex;align-items:center;gap:7px;transition:background .15s ease,color .15s ease,box-shadow .15s ease;min-height:2.25rem}
+  .tab:hover{color:var(--foreground)}
+  .tab[aria-selected="true"]{background:var(--card);color:var(--foreground);box-shadow:0 1px 2px rgba(30,77,54,.12);font-weight:600}
+  .tab svg{width:16px;height:16px;flex:none}
+  .profile-chip{display:none;align-items:center;gap:9px;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:4px 14px 4px 4px;font-weight:600;font-size:.92rem}
+  .profile-chip .avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:var(--primary-foreground);display:grid;place-items:center;font-weight:700;font-size:.84rem}
+  /* shadcn/ui button — h-10, rounded-md, text-sm font-medium, ring on focus */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--radius);border:1px solid var(--primary);background:var(--primary);color:var(--primary-foreground);font-weight:500;padding:0 20px;min-height:2.65rem;font-size:.94rem;text-decoration:none;transition:background .15s ease,box-shadow .15s ease,color .15s ease,border-color .15s ease;line-height:1.25;box-shadow:0 1px 2px rgba(30,77,54,.14);white-space:nowrap}
+  .btn:hover{background:var(--accent-hover)}
+  .btn svg{width:17px;height:17px;flex:none}
+  .btn.ghost{background:transparent;color:var(--primary);border-color:transparent;box-shadow:none}
+  .btn.ghost:hover{background:var(--accent-ui)}
+  .btn.plain{background:var(--card);border-color:var(--border);color:var(--foreground);box-shadow:0 1px 2px rgba(30,77,54,.06)}
+  .btn.plain:hover{background:var(--secondary)}
+  .btn.small{padding:0 14px;font-size:.88rem;min-height:2.3rem}
+  .btn.small svg{width:15px;height:15px}
   .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  /* Lucide icons inherit text colour and a consistent stroke */
+  svg.lucide{stroke-width:2;flex:none}
 
   main{padding-bottom:96px}
   .view{display:none}
@@ -265,21 +303,71 @@
   .focus-note p{margin:0;font-size:.96rem;line-height:1.6;color:var(--ink)}
   .focus-note p span{color:var(--ink2)}
 
+  /* ===== shadcn/ui component reskin — applied over the base components =====
+     Cards: bg-card, 1px border, rounded-xl, shadow-sm. Inputs & selects:
+     h-10, border-input, ring on focus. Badges: rounded-md secondary. */
+  .stat,.eco-card,.mod-card,.step,.mode-card,.lib-card,.formula,.dash-card,.reader,.qcard,.results,.flashcard,.side-mod > button.mod-head{
+    border-radius:calc(var(--radius) + 4px);border-color:var(--border);box-shadow:var(--shadow)}
+  .mod-card:hover,.flashcard:hover{box-shadow:var(--shadow-lift)}
+  .field input,.field select,.mode-card select,.search-row input,.search-row select{
+    border-radius:calc(var(--radius) - 2px);border-color:var(--input);background:var(--card);min-height:2.65rem;box-shadow:0 1px 2px rgba(30,77,54,.04)}
+  .field input:focus,.field select:focus,.mode-card select:focus,.search-row input:focus,.search-row select:focus{
+    outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb, var(--ring) 22%, transparent)}
+  form.signup{border-radius:calc(var(--radius) + 6px);border:1px solid var(--border)}
+  .welcome-box{border-radius:calc(var(--radius) + 6px);border:1px solid var(--border)}
+  .signup-band{border-radius:calc(var(--radius) + 10px)}
+  .lib-tab{border-radius:var(--radius);display:inline-flex;align-items:center;gap:7px;font-weight:500}
+  .lib-tab svg{width:15px;height:15px}
+  .lib-tab[aria-selected="true"]{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+  .pill{border-radius:6px;background:var(--secondary);color:var(--muted-foreground);border:1px solid var(--border)}
+  .pill.pass{background:var(--accent-ui);color:var(--primary);border-color:transparent}
+  .pill.fail{background:var(--red-soft);color:var(--red);border-color:transparent}
+  .mod-num{border-radius:10px}
+  .opt{border-radius:calc(var(--radius) + 2px)}
+  .opt .letter{border-radius:8px}
+  .kp,.tip,.explain{border-radius:calc(var(--radius) + 2px)}
+  .kp h3,.tip-head{display:flex;align-items:center;gap:8px}
+  .kp h3 svg,.tip-head svg{width:17px;height:17px}
+  .checklist li::before{content:none}
+  .checklist li .ck{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(255,249,236,.16);color:#FFF9EC;display:grid;place-items:center;margin-top:1px}
+  .checklist li .ck svg{width:14px;height:14px}
+  .focus-note .dot{border-radius:12px;color:var(--primary)}
+  .focus-note .dot svg{width:19px;height:19px}
+  .card-icon{width:40px;height:40px;border-radius:10px;background:var(--accent-ui);color:var(--primary);display:grid;place-items:center;margin-bottom:6px}
+  .card-icon svg{width:20px;height:20px}
+  .card-icon.clay{background:var(--clay-soft);color:var(--clay)}
+  .card-icon.blue{background:var(--blue-soft);color:var(--blue)}
+  .step .card-icon{margin-bottom:12px}
+  .quiz-top .timer{display:inline-flex;align-items:center;gap:7px;border-radius:8px}
+  .quiz-top .timer svg{width:15px;height:15px}
+  footer .foot-brand{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+  footer .foot-brand .logo-mark{width:30px;height:30px;border-radius:8px}
+  footer .foot-brand .logo-mark svg{width:30px;height:30px}
+  footer .foot-brand strong{font-family:"Newsreader",Georgia,serif;font-size:1.05rem}
+  .lesson-link .tick svg{width:15px;height:15px}
+  .tip-head svg{width:16px;height:16px}
+  .flash-nav .btn svg,.quiz-nav .btn svg{width:15px;height:15px}
+  .dash-card h3{display:flex;align-items:center;gap:8px}
+  .dash-card h3 svg{width:17px;height:17px;color:var(--primary)}
+
 </style>
 </head>
 <body>
 <header>
   <div class="wrap nav">
-    <div class="brand">PMP Prep <span class="tag">Public Edition</span></div>
+    <a class="brand" href="#" id="brandHome" aria-label="PMP Prep — home">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="PMP Prep logo"><rect width="40" height="40" rx="11" fill="none"/><path d="M14 30V10h7.4c4 0 7 2.6 7 6.3 0 3.6-2.8 6-6.6 6h-4.6" stroke="#FFF9EC" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="27" r="3" fill="#E89A6B"/></svg></span>
+      <span class="logo-type"><span class="wordmark">PMP <em>Prep</em></span><span class="sub">Course · Exam Simulator</span></span>
+    </a>
     <nav class="tabs" role="tablist" aria-label="Main">
-      <button class="tab" role="tab" data-view="home" aria-selected="true">Home</button>
-      <button class="tab" role="tab" data-view="course" aria-selected="false">Course</button>
-      <button class="tab" role="tab" data-view="sim" aria-selected="false">Exam Simulator</button>
-      <button class="tab" role="tab" data-view="library" aria-selected="false">Library</button>
-      <button class="tab" role="tab" data-view="dash" aria-selected="false">My Dashboard</button>
+      <button class="tab" role="tab" data-view="home" aria-selected="true"><i data-lucide="house"></i>Home</button>
+      <button class="tab" role="tab" data-view="course" aria-selected="false"><i data-lucide="book-open"></i>Course</button>
+      <button class="tab" role="tab" data-view="sim" aria-selected="false"><i data-lucide="clipboard-check"></i>Exam Simulator</button>
+      <button class="tab" role="tab" data-view="library" aria-selected="false"><i data-lucide="library"></i>Library</button>
+      <button class="tab" role="tab" data-view="dash" aria-selected="false"><i data-lucide="layout-dashboard"></i>My Dashboard</button>
     </nav>
     <div class="profile-chip" id="profileChip"><span class="avatar" id="chipAvatar">?</span><span id="chipName">Learner</span></div>
-    <button class="btn small" id="navSignupBtn">Create free account</button>
+    <button class="btn small" id="navSignupBtn"><i data-lucide="user-round-plus"></i>Create free account</button>
   </div>
 </header>
 
@@ -289,13 +377,13 @@
   <section class="view active" id="view-home">
     <div class="hero">
       <h1>Pass the PMP<sup style="font-size:.4em">®</sup> with the full PMBOK<sup style="font-size:.4em">®</sup> 7th Edition course — <em>free and open to everyone.</em></h1>
-      <p class="lede">The complete public edition: every chapter of The Standard for Project Management and the PMBOK® Guide as structured lessons, a timed exam simulator weighted like the real test, and the full artifacts, glossary, and flashcard library. Create a free account to track your progress lesson by lesson.</p>
+      <p class="lede">Every chapter of The Standard for Project Management and the PMBOK® Guide as structured lessons, a timed exam simulator weighted like the real test, and the full artifacts, glossary, and flashcard library. Create a free account to track your progress lesson by lesson.</p>
       <div class="hero-ctas">
-        <button class="btn" data-goto="course">Start the course</button>
-        <button class="btn ghost" data-goto="sim">Take a mock exam</button>
-        <button class="btn plain" data-scrollto="signup">Create free account</button>
+        <button class="btn" data-goto="course"><i data-lucide="book-open"></i>Start the course</button>
+        <button class="btn ghost" data-goto="sim"><i data-lucide="timer"></i>Take a mock exam</button>
+        <button class="btn plain" data-scrollto="signup"><i data-lucide="user-round-plus"></i>Create free account</button>
       </div>
-      <div class="focus-note"><span class="dot" aria-hidden="true">◐</span><p><strong>Study in short, focused sessions.</strong> <span>Twenty-five quiet minutes, one lesson at a time — then a checkpoint to lock it in. No noise, no clutter: just the book, your notes, and steady progress toward exam day.</span></p></div>
+      <div class="focus-note"><span class="dot" aria-hidden="true"><i data-lucide="focus"></i></span><p><strong>Study in short, focused sessions.</strong> <span>Twenty-five quiet minutes, one lesson at a time — then a checkpoint to lock it in. No noise, no clutter: just the book, your notes, and steady progress toward exam day.</span></p></div>
       <div class="stats" id="heroStats"></div>
     </div>
 
@@ -303,9 +391,9 @@
       <h2 class="sec">Built around the real exam blueprint</h2>
       <p class="sec-sub">The PMP exam follows PMI's Examination Content Outline (ECO), not just the book. Every lesson, drill, and mock exam in this app is tagged to these three domains, and mock exams sample questions in the same proportions as the real test.</p>
       <div class="eco-grid">
-        <div class="eco-card"><div class="pct">42%</div><h3>People</h3><p>Leading teams, managing conflict, supporting performance, stakeholder engagement, and building shared understanding.</p><div class="bar"><i style="width:42%"></i></div></div>
-        <div class="eco-card"><div class="pct">50%</div><h3>Process</h3><p>Planning, delivery, governance, risk, quality, scope, schedule, cost, procurement, and closing — predictive, agile, and hybrid.</p><div class="bar"><i class="blue" style="width:50%"></i></div></div>
-        <div class="eco-card"><div class="pct">8%</div><h3>Business Environment</h3><p>Compliance, benefits and value delivery, organizational change, and evaluating the external environment.</p><div class="bar"><i class="amber" style="width:16%"></i></div></div>
+        <div class="eco-card"><span class="card-icon"><i data-lucide="users-round"></i></span><div class="pct">42%</div><h3>People</h3><p>Leading teams, managing conflict, supporting performance, stakeholder engagement, and building shared understanding.</p><div class="bar"><i style="width:42%"></i></div></div>
+        <div class="eco-card"><span class="card-icon blue"><i data-lucide="settings-2"></i></span><div class="pct">50%</div><h3>Process</h3><p>Planning, delivery, governance, risk, quality, scope, schedule, cost, procurement, and closing — predictive, agile, and hybrid.</p><div class="bar"><i class="blue" style="width:50%"></i></div></div>
+        <div class="eco-card"><span class="card-icon clay"><i data-lucide="briefcase-business"></i></span><div class="pct">8%</div><h3>Business Environment</h3><p>Compliance, benefits and value delivery, organizational change, and evaluating the external environment.</p><div class="bar"><i class="amber" style="width:16%"></i></div></div>
       </div>
     </section>
 
@@ -318,9 +406,9 @@
     <section class="block">
       <h2 class="sec">A calm rhythm that works</h2>
       <div class="steps">
-        <div class="step"><div class="n">Step one</div><h3>Learn module by module</h3><p>Each lesson gives you the concept in plain language, the key points to retain, and an exam-lens tip on how PMI likes to test it.</p></div>
-        <div class="step"><div class="n">Step two</div><h3>Check yourself as you go</h3><p>Every module ends with a checkpoint quiz. Domain drills and flashcards in the library keep earlier material fresh.</p></div>
-        <div class="step"><div class="n">Step three</div><h3>Simulate the real exam</h3><p>Timed mock exams sample the question bank in true ECO proportions, then break your score down by domain so you know exactly where to focus next.</p></div>
+        <div class="step"><span class="card-icon"><i data-lucide="book-open"></i></span><div class="n">Step one</div><h3>Learn module by module</h3><p>Each lesson gives you the concept in plain language, the key points to retain, and an exam-lens tip on how PMI likes to test it.</p></div>
+        <div class="step"><span class="card-icon blue"><i data-lucide="circle-check-big"></i></span><div class="n">Step two</div><h3>Check yourself as you go</h3><p>Every module ends with a checkpoint quiz. Domain drills and flashcards in the library keep earlier material fresh.</p></div>
+        <div class="step"><span class="card-icon clay"><i data-lucide="timer"></i></span><div class="n">Step three</div><h3>Simulate the real exam</h3><p>Timed mock exams sample the question bank in true ECO proportions, then break your score down by domain so you know exactly where to focus next.</p></div>
       </div>
     </section>
 
@@ -329,10 +417,10 @@
         <h2>Create your free learner account</h2>
         <p class="pitch">An account turns this page into your personal study plan. Your dashboard tracks:</p>
         <ul class="checklist">
-          <li>Lessons completed across all 16 modules</li>
-          <li>Every checkpoint, drill, and mock exam attempt, with scores</li>
-          <li>Your accuracy in each ECO domain — People, Process, Business Environment</li>
-          <li>A countdown to your target exam date</li>
+          <li><span class="ck"><i data-lucide="check"></i></span>Lessons completed across all 16 modules</li>
+          <li><span class="ck"><i data-lucide="check"></i></span>Every checkpoint, drill, and mock exam attempt, with scores</li>
+          <li><span class="ck"><i data-lucide="check"></i></span>Your accuracy in each ECO domain — People, Process, Business Environment</li>
+          <li><span class="ck"><i data-lucide="check"></i></span>A countdown to your target exam date</li>
         </ul>
       </div>
       <div>
@@ -342,13 +430,13 @@
           <div class="field"><label for="suEmail">Email address</label><input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
           <div class="field"><label for="suPass">Password</label><input id="suPass" type="password" autocomplete="new-password" placeholder="At least 6 characters" /></div>
           <div class="field"><label for="suDate">Target exam date (optional)</label><input id="suDate" type="date" /></div>
-          <button class="btn" type="submit" style="width:100%">Create my free account</button>
+          <button class="btn" type="submit" style="width:100%"><i data-lucide="user-round-plus"></i>Create my free account</button>
           <p class="form-note">Free for all PMP aspirants. Prefer to look around first? The full course, simulator, and library are open below — no account needed to study.</p>
         </form>
         <div class="welcome-box" id="welcomeBox">
           <h3 id="welcomeTitle">Welcome aboard!</h3>
           <p id="welcomeText"></p>
-          <button class="btn" data-goto="dash">Go to my dashboard</button>
+          <button class="btn" data-goto="dash"><i data-lucide="layout-dashboard"></i>Go to my dashboard</button>
         </div>
       </div>
     </div>
@@ -367,6 +455,7 @@
     <div id="simHome">
       <div class="sim-modes">
         <div class="mode-card">
+          <span class="card-icon"><i data-lucide="timer"></i></span>
           <h3>Timed mock exam</h3>
           <p>A realistic simulation: questions sampled from the full bank in true ECO proportions (People 42% · Process 50% · Business Environment 8%), against the clock, with answers revealed only at the end — like the real thing.</p>
           <label class="mono" style="font-size:.78rem;color:var(--ink2)">QUESTIONS · TIME</label>
@@ -375,9 +464,10 @@
             <option value="30" selected>30 questions · 38 minutes</option>
             <option value="60">60 questions · 77 minutes</option>
           </select>
-          <button class="btn" id="startMock">Start mock exam</button>
+          <button class="btn" id="startMock"><i data-lucide="play"></i>Start mock exam</button>
         </div>
         <div class="mode-card">
+          <span class="card-icon blue"><i data-lucide="crosshair"></i></span>
           <h3>Domain drill</h3>
           <p>Ten questions from one ECO domain with instant feedback and an explanation after every answer. Best for targeted repair work on a weak area.</p>
           <label class="mono" style="font-size:.78rem;color:var(--ink2)">DOMAIN</label>
@@ -386,14 +476,15 @@
             <option value="process">Process (50%)</option>
             <option value="business">Business Environment (8%)</option>
           </select>
-          <button class="btn" id="startDrill">Start drill</button>
+          <button class="btn" id="startDrill"><i data-lucide="play"></i>Start drill</button>
         </div>
         <div class="mode-card">
+          <span class="card-icon clay"><i data-lucide="bookmark-check"></i></span>
           <h3>Chapter checkpoint</h3>
           <p>Finish a module in the course, then prove it here: all checkpoint questions for that chapter, with instant feedback and explanations.</p>
           <label class="mono" style="font-size:.78rem;color:var(--ink2)">MODULE</label>
           <select id="checkpointModule"></select>
-          <button class="btn" id="startCheckpoint">Start checkpoint</button>
+          <button class="btn" id="startCheckpoint"><i data-lucide="play"></i>Start checkpoint</button>
         </div>
       </div>
       <p style="color:var(--ink2);max-width:46em">The real PMP exam is 180 questions in 230 minutes. These mocks scale that pace (about 1.28 minutes per question) so your timing practice transfers. All questions are original practice items written for this app — study aids keyed to the PMBOK® Guide structure, not PMI exam content.</p>
@@ -404,11 +495,11 @@
   <!-- ================= LIBRARY ================= -->
   <section class="view" id="view-library">
     <div class="lib-tabs" role="tablist" aria-label="Library">
-      <button class="lib-tab" data-lib="artifacts" aria-selected="true">Artifacts (§4.6)</button>
-      <button class="lib-tab" data-lib="glossary" aria-selected="false">Glossary</button>
-      <button class="lib-tab" data-lib="acronyms" aria-selected="false">Acronyms</button>
-      <button class="lib-tab" data-lib="formulas" aria-selected="false">Formulas</button>
-      <button class="lib-tab" data-lib="flashcards" aria-selected="false">Flashcards</button>
+      <button class="lib-tab" data-lib="artifacts" aria-selected="true"><i data-lucide="files"></i>Artifacts (§4.6)</button>
+      <button class="lib-tab" data-lib="glossary" aria-selected="false"><i data-lucide="book-a"></i>Glossary</button>
+      <button class="lib-tab" data-lib="acronyms" aria-selected="false"><i data-lucide="case-upper"></i>Acronyms</button>
+      <button class="lib-tab" data-lib="formulas" aria-selected="false"><i data-lucide="sigma"></i>Formulas</button>
+      <button class="lib-tab" data-lib="flashcards" aria-selected="false"><i data-lucide="layers"></i>Flashcards</button>
     </div>
     <div id="libBody"></div>
   </section>
@@ -419,7 +510,8 @@
   </section>
 
   <footer>
-    <p><strong>PMP Prep — Public Edition.</strong> An open study app for PMP aspirants, structured on the PMBOK® Guide – Seventh Edition (The Standard for Project Management + the PMBOK® Guide) and PMI's Examination Content Outline. All lessons, questions, and definitions are original study material written for this app; no text is reproduced from the guidebook. PMP and PMBOK are registered marks of the Project Management Institute, Inc. This app is not affiliated with or endorsed by PMI.</p>
+    <div class="foot-brand"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30"><path d="M14 30V10h7.4c4 0 7 2.6 7 6.3 0 3.6-2.8 6-6.6 6h-4.6" stroke="#FFF9EC" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="27" r="3" fill="#E89A6B"/></svg></span><strong>PMP <em style="color:var(--primary)">Prep</em></strong></div>
+    <p>An open study app for PMP aspirants, structured on the PMBOK® Guide – Seventh Edition (The Standard for Project Management + the PMBOK® Guide) and PMI's Examination Content Outline. All lessons, questions, and definitions are original study material written for this app; no text is reproduced from the guidebook. PMP and PMBOK are registered marks of the Project Management Institute, Inc. This app is not affiliated with or endorsed by PMI.</p>
   </footer>
 </main>
 
@@ -447,6 +539,18 @@ var modById = {}; MODULES.forEach(function(m){ modById[m.id]=m; });
 var totalMinutes = flatLessons.reduce(function(s,fl){ return s+fl.lesson.minutes; },0);
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function icon(name){ return '<i data-lucide="'+name+'"></i>'; }
+function refreshIcons(){ if(window.lucide){ try{ window.lucide.createIcons(); }catch(e){} } }
+var _iconTimer = null;
+if(window.MutationObserver){
+  new MutationObserver(function(){
+    if(document.querySelector("i[data-lucide]")){
+      clearTimeout(_iconTimer);
+      _iconTimer = setTimeout(refreshIcons, 40);
+    }
+  }).observe(document.body, { childList:true, subtree:true });
+}
+document.getElementById("brandHome").addEventListener("click", function(e){ e.preventDefault(); showView("home"); });
 function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function pct(n,d){ return d? Math.round(100*n/d) : 0; }
 
@@ -533,7 +637,7 @@ function renderCourseSide(){
       '<button class="mod-head" data-toggle-mod="'+m.id+'"><span class="mod-num">'+m.number+'</span><span style="flex:1">'+esc(m.title)+'</span><span class="mono" style="font-size:.75rem;color:var(--ink2)">'+done+'/'+m.lessons.length+'</span></button>' +
       '<div class="lessons">' +
       m.lessons.map(function(l){
-        return '<button class="lesson-link" data-lesson="'+l.id+'" aria-current="'+(state.currentLesson===l.id)+'"><span class="ref">'+esc(l.ref)+'</span><span>'+esc(l.title)+'</span>'+(state.completed[l.id]?'<span class="tick">✓</span>':'')+'</button>';
+        return '<button class="lesson-link" data-lesson="'+l.id+'" aria-current="'+(state.currentLesson===l.id)+'"><span class="ref">'+esc(l.ref)+'</span><span>'+esc(l.title)+'</span>'+(state.completed[l.id]?'<span class="tick">'+icon("check")+'</span>':'')+'</button>';
       }).join("") +
       '<button class="lesson-link" data-checkpoint="'+m.id+'"><span class="ref">QUIZ</span><span style="font-weight:600">Chapter checkpoint</span></button>' +
       '</div></div>';
@@ -564,14 +668,14 @@ function renderReader(){
     '<h2>'+esc(l.title)+'</h2>' +
     '<p class="src">From '+esc(m.source)+' — feeds the '+m.eco.map(function(e){return ECO_LABELS[e];}).join(" &amp; ")+' domain'+(m.eco.length>1?"s":"")+'.</p>' +
     '<div class="body">'+ l.body.map(function(p){ return "<p>"+esc(p)+"</p>"; }).join("") +'</div>' +
-    '<div class="kp"><h3>Key points to retain</h3><ul>'+ l.keyPoints.map(function(k){ return "<li>"+esc(k)+"</li>"; }).join("") +'</ul></div>' +
-    '<div class="tip"><b>Exam lens —</b> '+esc(l.examTip)+'</div>' +
+    '<div class="kp"><h3>'+icon("bookmark")+'Key points to retain</h3><ul>'+ l.keyPoints.map(function(k){ return "<li>"+esc(k)+"</li>"; }).join("") +'</ul></div>' +
+    '<div class="tip"><span class="tip-head" style="font-weight:700;color:var(--amber);display:inline-flex;vertical-align:-3px;margin-right:6px">'+icon("lightbulb")+'Exam lens</span>'+esc(l.examTip)+'</div>' +
     '<div class="reader-nav">' +
-      (prev ? '<button class="btn plain small" data-nav-lesson="'+prev.lesson.id+'">← Previous</button>' : '') +
+      (prev ? '<button class="btn plain small" data-nav-lesson="'+prev.lesson.id+'">'+icon("arrow-left")+'Previous</button>' : '') +
       '<span class="spacer"></span>' +
-      '<button class="btn '+(done?"plain":"")+' small" id="markBtn">'+(done?"✓ Completed — tap to undo":"Mark lesson complete")+'</button>' +
-      '<button class="btn ghost small" data-checkpoint="'+m.id+'">Module checkpoint</button>' +
-      (next ? '<button class="btn small" data-nav-lesson="'+next.lesson.id+'">Next lesson →</button>' : '') +
+      '<button class="btn '+(done?"plain":"")+' small" id="markBtn">'+(done?icon("circle-check")+"Completed — tap to undo":icon("check")+"Mark lesson complete")+'</button>' +
+      '<button class="btn ghost small" data-checkpoint="'+m.id+'">'+icon("clipboard-check")+'Module checkpoint</button>' +
+      (next ? '<button class="btn small" data-nav-lesson="'+next.lesson.id+'">Next lesson'+icon("arrow-right")+'</button>' : '') +
     '</div>';
   document.getElementById("markBtn").addEventListener("click", function(){
     if(state.completed[l.id]) delete state.completed[l.id]; else state.completed[l.id] = true;
@@ -655,7 +759,7 @@ function startQuiz(cfg){
     quizTimer = setInterval(function(){
       quiz.secondsLeft--;
       var t = document.getElementById("quizTimer");
-      if(t){ t.textContent = fmtTime(quiz.secondsLeft); t.classList.toggle("low", quiz.secondsLeft <= 60); }
+      if(t){ var tv = t.querySelector(".tval"); if(tv) tv.textContent = fmtTime(quiz.secondsLeft); else t.textContent = fmtTime(quiz.secondsLeft); t.classList.toggle("low", quiz.secondsLeft <= 60); }
       if(quiz.secondsLeft <= 0){ finishQuiz(true); }
     }, 1000);
   }
@@ -676,8 +780,8 @@ function renderQuestion(){
   shell.innerHTML =
     '<div class="quiz-top"><strong>'+esc(quiz.label)+'</strong>' +
       '<span class="mono" style="color:var(--ink2);font-size:.85rem">Question '+(quiz.idx+1)+' of '+quiz.qs.length+'</span>' +
-      (quiz.timed ? '<span class="timer" id="quizTimer">'+fmtTime(quiz.secondsLeft)+'</span>' : '') +
-      '<span style="flex:1"></span><button class="btn plain small" id="quitQuiz">End '+(quiz.mode==="mock"?"exam":"quiz")+'</button></div>' +
+      (quiz.timed ? '<span class="timer" id="quizTimer">'+icon("timer")+'<span class="tval">'+fmtTime(quiz.secondsLeft)+'</span></span>' : '') +
+      '<span style="flex:1"></span><button class="btn plain small" id="quitQuiz">'+icon("x")+'End '+(quiz.mode==="mock"?"exam":"quiz")+'</button></div>' +
     '<div class="bar" style="margin-bottom:16px"><i style="width:'+Math.round(100*(quiz.idx)/quiz.qs.length)+'%"></i></div>' +
     '<div class="qcard"><div class="qmeta">'+esc(modById[q.moduleId] ? "MODULE "+modById[q.moduleId].number+" · "+modById[q.moduleId].title.toUpperCase() : "")+' · ECO: '+esc(ECO_LABELS[q.eco].toUpperCase())+'</div>' +
       '<p class="stem">'+esc(q.stem)+'</p><div class="opts">'+optsHtml+'</div>' +
@@ -685,10 +789,10 @@ function renderQuestion(){
         (showFeedback ? '<div class="verdict" style="color:'+(quiz.answers[q.id]===q.answer?"var(--accent)":"var(--red)")+'">'+(quiz.answers[q.id]===q.answer?"Correct":"Not quite — the correct answer is "+letters[q.answer])+'</div>'+esc(q.explanation) : '') +
       '</div>' +
       '<div class="quiz-nav">' +
-        (quiz.idx>0 ? '<button class="btn plain small" id="qPrev">← Back</button>' : '') +
+        (quiz.idx>0 ? '<button class="btn plain small" id="qPrev">'+icon("arrow-left")+'Back</button>' : '') +
         '<span style="flex:1"></span>' +
-        (quiz.instant && !quiz.revealed ? '<button class="btn small" id="qCheck" '+(answered?"":"disabled")+'>Check answer</button>' : '') +
-        (quiz.idx < quiz.qs.length-1 ? '<button class="btn small" id="qNext" '+((quiz.instant && !quiz.revealed)?"disabled":"")+'>Next →</button>' : '<button class="btn small" id="qFinish" '+((quiz.instant && !quiz.revealed)?"disabled":"")+'>See results</button>') +
+        (quiz.instant && !quiz.revealed ? '<button class="btn small" id="qCheck" '+(answered?"":"disabled")+'>'+icon("circle-check")+'Check answer</button>' : '') +
+        (quiz.idx < quiz.qs.length-1 ? '<button class="btn small" id="qNext" '+((quiz.instant && !quiz.revealed)?"disabled":"")+'>Next'+icon("arrow-right")+'</button>' : '<button class="btn small" id="qFinish" '+((quiz.instant && !quiz.revealed)?"disabled":"")+'>'+icon("flag")+'See results</button>') +
       '</div></div>';
   shell.querySelectorAll("[data-opt]").forEach(function(b){
     b.addEventListener("click", function(){
@@ -736,7 +840,7 @@ function finishQuiz(completed, aborted){
     '<p style="margin:0 0 20px;color:var(--ink2)">'+(score>=75 ? "Strong work — that is at or above the level most candidates aim for before booking the real exam. Keep the other domains warm with drills." : score>=55 ? "A solid base. The breakdown below shows exactly which domain to repair next — drills there will move this fastest." : "This is what practice is for. Revisit the lessons behind the missed questions below, then retake — scores climb quickly on the second pass.")+'</p>' +
     '<h3 style="margin:0 0 12px">Score by ECO domain</h3>'+ecoHtml +
     (weak.length ? '<p style="color:var(--ink2)">Focus next: <strong style="color:var(--ink)">'+weak.map(function(e){return ECO_LABELS[e];}).join(", ")+'</strong> — run a domain drill or revisit those modules in the course.</p>' : '<p style="color:var(--ink2)">No domain below 70% — well balanced.</p>') +
-    '<div class="quiz-nav"><button class="btn" id="againBtn">Back to simulator</button><button class="btn ghost" data-goto="course">Review the course</button>'+(state.profile?'<button class="btn plain" data-goto="dash">View dashboard</button>':'')+'</div>' +
+    '<div class="quiz-nav"><button class="btn" id="againBtn">'+icon("rotate-ccw")+'Back to simulator</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Review the course</button>'+(state.profile?'<button class="btn plain" data-goto="dash">'+icon("layout-dashboard")+'View dashboard</button>':'')+'</div>' +
     '<h3 style="margin:26px 0 4px">Question review</h3>' +
     quiz.qs.map(function(q, i){
       var mine = quiz.answers[q.id];
@@ -819,10 +923,10 @@ function renderFlash(body){
     '<div class="flash-wrap"><p class="mono" style="font-size:.8rem;color:var(--ink2)">CARD '+(flashIdx+1)+' OF '+D.FLASHCARDS.length+' · '+knownCount+' MARKED “KNOW IT” · '+esc(card.tag||"")+'</p>' +
     '<button class="flashcard" id="flashCard" aria-label="Flashcard — activate to flip"><span class="side-label">'+(flashFlipped?"Definition":"Term — tap to flip")+'</span>' +
     (flashFlipped ? '<span class="back">'+esc(card.back)+'</span>' : '<span class="front">'+esc(card.front)+'</span>') + '</button>' +
-    '<div class="flash-nav"><button class="btn plain small" id="flashPrev">← Prev</button>' +
-    '<button class="btn '+(state.flashKnown[flashIdx]?"plain":"")+' small" id="flashKnown">'+(state.flashKnown[flashIdx]?"✓ Known":"Mark “know it”")+'</button>' +
-    '<button class="btn plain small" id="flashShuffle">Shuffle deck</button>' +
-    '<button class="btn small" id="flashNext">Next →</button></div></div>';
+    '<div class="flash-nav"><button class="btn plain small" id="flashPrev">'+icon("arrow-left")+'Prev</button>' +
+    '<button class="btn '+(state.flashKnown[flashIdx]?"plain":"")+' small" id="flashKnown">'+(state.flashKnown[flashIdx]?icon("circle-check")+"Known":icon("check")+"Mark “know it”")+'</button>' +
+    '<button class="btn plain small" id="flashShuffle">'+icon("shuffle")+'Shuffle deck</button>' +
+    '<button class="btn small" id="flashNext">Next'+icon("arrow-right")+'</button></div></div>';
   document.getElementById("flashCard").addEventListener("click", function(){ flashFlipped = !flashFlipped; renderFlash(); });
   document.getElementById("flashPrev").addEventListener("click", function(){ flashIdx = (flashIdx-1+D.FLASHCARDS.length)%D.FLASHCARDS.length; flashFlipped=false; renderFlash(); });
   document.getElementById("flashNext").addEventListener("click", function(){ flashIdx = (flashIdx+1)%D.FLASHCARDS.length; flashFlipped=false; renderFlash(); });
@@ -845,7 +949,7 @@ function renderDash(){
     body.innerHTML =
       '<div style="padding-top:34px;max-width:640px"><h2 class="sec">Your personal dashboard</h2>' +
       '<p class="sec-sub">Create a free account and this page becomes your study command center: lesson progress across all 16 modules, every quiz and mock attempt with scores, accuracy by ECO domain, flashcard mastery, and a countdown to your exam date.</p>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignup">Create free account</button><button class="btn ghost" data-goto="course">Browse the course first</button></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignup">'+icon("user-round-plus")+'Create free account</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Browse the course first</button></div>' +
       (state.attempts.length || doneCount ? '<p style="margin-top:18px;color:var(--ink2)">You have already studied as a guest this visit — '+doneCount+' lesson'+(doneCount===1?"":"s")+' completed and '+state.attempts.length+' attempt'+(state.attempts.length===1?"":"s")+' taken. Create an account and they will show here under your name.</p>' : '') +
       '</div>';
     document.getElementById("dashSignup").addEventListener("click", function(){
@@ -877,13 +981,13 @@ function renderDash(){
   }).join("");
   body.innerHTML =
     '<div class="dash-grid">' +
-      '<div class="dash-card"><h3>Welcome back, '+esc(p.name.split(" ")[0])+'</h3><div class="big">'+pct(doneCount,total)+'%</div><p>'+doneCount+' of '+total+' lessons completed across the 16 modules.</p><div class="bar"><i style="width:'+pct(doneCount,total)+'%"></i></div></div>' +
-      '<div class="dash-card"><h3>Exam countdown</h3>' + (p.examDate ? '<div class="big" style="font-size:1.55rem;padding:6px 0">'+countdown+'</div><p>Target: '+formatDate(p.examDate)+'</p>' : '<p style="margin-bottom:10px">No target date set yet — a date makes the plan real.</p>') +
+      '<div class="dash-card"><h3>'+icon("graduation-cap")+'Welcome back, '+esc(p.name.split(" ")[0])+'</h3><div class="big">'+pct(doneCount,total)+'%</div><p>'+doneCount+' of '+total+' lessons completed across the 16 modules.</p><div class="bar"><i style="width:'+pct(doneCount,total)+'%"></i></div></div>' +
+      '<div class="dash-card"><h3>'+icon("calendar-clock")+'Exam countdown</h3>' + (p.examDate ? '<div class="big" style="font-size:1.55rem;padding:6px 0">'+countdown+'</div><p>Target: '+formatDate(p.examDate)+'</p>' : '<p style="margin-bottom:10px">No target date set yet — a date makes the plan real.</p>') +
         '<div style="display:flex;gap:8px;margin-top:8px"><input type="date" id="dashDate" value="'+(p.examDate||"")+'" style="flex:1;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit" aria-label="Target exam date" /><button class="btn small" id="dashDateBtn">Set</button></div></div>' +
-      '<div class="dash-card"><h3>Practice performance</h3><div class="big">'+state.attempts.length+'</div><p>attempts taken · best score '+(state.attempts.length ? best+"%" : "—")+' · '+Object.keys(state.flashKnown).length+' flashcards marked “know it”.</p></div>' +
-      '<div class="dash-card dash-wide"><h3>Accuracy by ECO domain</h3><div style="margin-top:12px">'+ecoHtml+'</div></div>' +
-      '<div class="dash-card dash-wide"><h3>Course progress by module</h3><div style="margin-top:12px">'+modHtml+'</div></div>' +
-      '<div class="dash-card dash-wide"><h3>Attempt history</h3>' +
+      '<div class="dash-card"><h3>'+icon("chart-column")+'Practice performance</h3><div class="big">'+state.attempts.length+'</div><p>attempts taken · best score '+(state.attempts.length ? best+"%" : "—")+' · '+Object.keys(state.flashKnown).length+' flashcards marked “know it”.</p></div>' +
+      '<div class="dash-card dash-wide"><h3>'+icon("target")+'Accuracy by ECO domain</h3><div style="margin-top:12px">'+ecoHtml+'</div></div>' +
+      '<div class="dash-card dash-wide"><h3>'+icon("list-checks")+'Course progress by module</h3><div style="margin-top:12px">'+modHtml+'</div></div>' +
+      '<div class="dash-card dash-wide"><h3>'+icon("history")+'Attempt history</h3>' +
         (state.attempts.length ? state.attempts.map(function(a){
           var s = pct(a.score, a.total);
           return '<div class="attempt-row"><strong>'+esc(a.label)+'</strong><span class="pill '+(s>=75?"pass":s>=55?"":"fail")+'">'+a.score+'/'+a.total+' · '+s+'%</span><span class="when">'+a.when.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></div>';
@@ -898,6 +1002,7 @@ function renderDash(){
   var gl = body.querySelector("[data-goto-link]");
   if(gl) gl.addEventListener("click", function(e){ e.preventDefault(); showView("sim"); });
 }
+refreshIcons();
 </script>
 </body>
 </html>
