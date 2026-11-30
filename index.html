@@ -184,6 +184,16 @@
   .welcome-box{display:none;background:var(--surface);color:var(--ink);border:none;border-radius:20px;padding:24px}
   .welcome-box h3{margin:0 0 6px;font-family:"Newsreader",Georgia,serif;font-size:1.3rem}
   .welcome-box p{margin:0 0 16px;color:var(--ink2);font-size:.96rem;line-height:1.6}
+  /* sign-in / sign-out */
+  .saved-account{display:flex;align-items:center;gap:12px;border:1px solid var(--border);background:var(--bg);border-radius:14px;padding:12px 14px}
+  .saved-account .avatar{width:38px;height:38px;border-radius:50%;background:var(--primary);color:var(--primary-foreground);display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+  .saved-account .who{min-width:0}
+  .saved-account .who strong{display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .saved-account .who span{display:block;color:var(--ink2);font-size:.86rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .auth-switch{font-size:.9rem;color:var(--ink2);margin:2px 0 0;line-height:1.55}
+  .auth-switch button{background:none;border:none;padding:0;min-height:0;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .auth-or{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:.8rem;font-weight:600;letter-spacing:.04em}
+  .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--border)}
 
   /* ---------- course ---------- */
   .course-layout{display:grid;grid-template-columns:350px 1fr;gap:26px;align-items:start;padding-top:36px}
@@ -400,6 +410,8 @@
       <button class="tab" role="tab" data-view="dash" aria-selected="false"><i data-lucide="layout-dashboard"></i>My Dashboard</button>
     </nav>
     <div class="profile-chip" id="profileChip"><span class="avatar" id="chipAvatar">?</span><span id="chipName">Learner</span></div>
+    <button class="btn small ghost hidden" id="navSignOutBtn"><i data-lucide="log-out"></i>Sign out</button>
+    <button class="btn small plain" id="navSigninBtn"><i data-lucide="log-in"></i>Sign in</button>
     <button class="btn small" id="navSignupBtn"><i data-lucide="user-round-plus"></i>Create free account</button>
   </div>
 </header>
@@ -466,11 +478,25 @@
           <div class="field"><label for="suDate">Target exam date (optional)</label><input id="suDate" type="date" /></div>
           <button class="btn" type="submit" style="width:100%"><i data-lucide="user-round-plus"></i>Create my free account</button>
           <p class="form-note">Free for all PMP aspirants. Your profile and progress are saved in this browser on this device, so they survive a refresh — they don't sync across devices yet. Prefer to look around first? The full course, simulator, and library are open below — no account needed to study.</p>
+          <p class="auth-switch">Already created an account on this device? <button type="button" id="showSigninLink">Sign in</button></p>
+        </form>
+        <form class="signup hidden" id="signinForm" novalidate>
+          <div class="form-error" id="signinError"></div>
+          <div class="saved-account hidden" id="savedAccount">
+            <span class="avatar" id="savedAvatar">?</span>
+            <span class="who"><strong id="savedName">Learner</strong><span id="savedEmail"></span></span>
+          </div>
+          <button class="btn hidden" type="button" id="quickSigninBtn" style="width:100%"><i data-lucide="log-in"></i><span id="quickSigninLabel">Sign in</span></button>
+          <div class="auth-or hidden" id="signinOr">OR SIGN IN WITH YOUR EMAIL</div>
+          <div class="field"><label for="siEmail">Email address</label><input id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+          <button class="btn" type="submit" style="width:100%"><i data-lucide="log-in"></i>Sign in</button>
+          <p class="form-note">Accounts here live in this browser, and sign-up passwords are never stored on the device — so signing back in only asks for the email you signed up with, on this device. Your lessons, attempts, and flashcards come back with it.</p>
+          <p class="auth-switch">New to PMP Prep? <button type="button" id="showSignupLink">Create a free account</button></p>
         </form>
         <div class="welcome-box" id="welcomeBox">
           <h3 id="welcomeTitle">Welcome aboard!</h3>
           <p id="welcomeText"></p>
-          <button class="btn" data-goto="dash"><i data-lucide="layout-dashboard"></i>Go to my dashboard</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-goto="dash"><i data-lucide="layout-dashboard"></i>Go to my dashboard</button><button class="btn plain" id="welcomeSignOutBtn"><i data-lucide="log-out"></i>Sign out</button></div>
         </div>
       </div>
     </div>
@@ -560,7 +586,8 @@ var ECO_WEIGHTS = { people:33, process:41, business:26 }; /* ECO effective 9 Jul
 
 /* ---------------- state (this visit) ---------------- */
 var state = {
-  profile: null,               // {name, email, examDate}
+  profile: null,               // {name, email, examDate} — the signed-in profile
+  savedProfile: null,          // profile kept on this device while signed out, so Sign in can restore it
   completed: {},               // lessonId -> true
   attempts: [],                // {mode, label, score, total, eco:{...}, when}
   flashKnown: {},              // index -> true
@@ -591,6 +618,7 @@ function saveState(){
     var payload = {
       version: 1,
       profile: state.profile,
+      savedProfile: state.savedProfile,
       completed: state.completed,
       attempts: state.attempts.map(function(a){
         return { mode:a.mode, label:a.label, score:a.score, total:a.total, eco:a.eco, when:(a.when instanceof Date ? a.when.toISOString() : a.when) };
@@ -614,6 +642,9 @@ function loadState(){
     if(data.profile && typeof data.profile === "object" && data.profile.name && data.profile.email){
       state.profile = { name:String(data.profile.name), email:String(data.profile.email), examDate: data.profile.examDate || null };
     }
+    if(data.savedProfile && typeof data.savedProfile === "object" && data.savedProfile.name && data.savedProfile.email){
+      state.savedProfile = { name:String(data.savedProfile.name), email:String(data.savedProfile.email), examDate: data.savedProfile.examDate || null };
+    }
     if(data.completed && typeof data.completed === "object" && !Array.isArray(data.completed)) state.completed = data.completed;
     if(Array.isArray(data.attempts)){
       state.attempts = data.attempts.filter(function(a){ return a && typeof a === "object" && typeof a.total === "number"; }).map(function(a){
@@ -628,32 +659,121 @@ function loadState(){
     if(typeof data.libTab === "string" && ["artifacts","glossary","acronyms","formulas","flashcards"].indexOf(data.libTab) >= 0) state.libTab = data.libTab;
   }catch(e){ /* corrupted or unavailable storage — start fresh */ }
 }
-function syncLoggedInChrome(){
-  if(!state.profile) return;
+function initialsOf(name){ return String(name || "?").split(/\s+/).map(function(w){ return w[0]; }).slice(0,2).join("").toUpperCase(); }
+/* Which account form the band shows: "signup", "signin", or "none"
+   (signed in — the welcome box takes the forms' place). */
+var authFormMode = "signup";
+function showAuthForm(mode){
+  authFormMode = mode;
+  var su = document.getElementById("signupForm");
+  var si = document.getElementById("signinForm");
+  if(su) su.classList.toggle("hidden", mode !== "signup");
+  if(si) si.classList.toggle("hidden", mode !== "signin");
+}
+/* Two-way account chrome. Signed in: profile chip + Sign out, no
+   sign-up prompts anywhere. Signed out: Sign in sits next to Create
+   free account in the header, the hero and the band offer Sign in —
+   restoring the profile saved on this device when there is one —
+   instead of only ever offering Create free account. */
+function applyAuthChrome(){
   var p = state.profile;
-  var first = p.name.split(" ")[0];
-  /* Header CTA */
-  var navBtn = document.getElementById("navSignupBtn");
-  if(navBtn) navBtn.classList.add("hidden");
-  /* Hero: swap the sign-up prompt for a dashboard link and drop the
-     "create a free account" sentence from the lede — the visitor is
-     already signed in (profile chip is showing), so asking them to
-     create an account again is wrong. */
+  var saved = state.savedProfile;
+  var navSignup = document.getElementById("navSignupBtn");
+  var navSignin = document.getElementById("navSigninBtn");
+  var navSignOut = document.getElementById("navSignOutBtn");
+  var chip = document.getElementById("profileChip");
   var heroBtn = document.getElementById("heroSignupBtn");
-  if(heroBtn){
-    heroBtn.removeAttribute("data-scrollto");
-    heroBtn.setAttribute("data-goto", "dash");
-    heroBtn.innerHTML = icon("layout-dashboard") + "Go to my dashboard";
-  }
   var ledeCta = document.getElementById("heroLedeCta");
-  if(ledeCta) ledeCta.textContent = "Welcome back, " + first + " — your progress is tracked lesson by lesson on your dashboard.";
-  /* Sign-up band: the form is hidden in favour of the welcome box, so
-     the band heading must stop inviting sign-up too. */
   var heading = document.getElementById("signupHeading");
-  if(heading) heading.textContent = "Your learner account";
   var pitch = document.getElementById("signupPitch");
-  if(pitch) pitch.textContent = "You're signed in, " + first + ". Your dashboard is already tracking:";
+  var wb = document.getElementById("welcomeBox");
+  if(p){
+    var first = p.name.split(" ")[0];
+    if(navSignup) navSignup.classList.add("hidden");
+    if(navSignin) navSignin.classList.add("hidden");
+    if(navSignOut) navSignOut.classList.remove("hidden");
+    if(chip){
+      chip.style.display = "inline-flex";
+      document.getElementById("chipName").textContent = p.name;
+      document.getElementById("chipAvatar").textContent = initialsOf(p.name);
+    }
+    /* Hero: swap the sign-up prompt for a dashboard link and drop the
+       "create a free account" sentence from the lede — the visitor is
+       already signed in, so asking them to create an account again
+       is wrong. */
+    if(heroBtn){
+      heroBtn.removeAttribute("data-scrollto");
+      heroBtn.setAttribute("data-goto", "dash");
+      heroBtn.innerHTML = icon("layout-dashboard") + "Go to my dashboard";
+    }
+    if(ledeCta) ledeCta.textContent = "Welcome back, " + first + " — your progress is tracked lesson by lesson on your dashboard.";
+    /* Sign-up band: the forms give way to the welcome box, so the band
+       heading must stop inviting sign-up too. */
+    if(heading) heading.textContent = "Your learner account";
+    if(pitch) pitch.textContent = "You're signed in, " + first + ". Your dashboard is already tracking:";
+    showAuthForm("none");
+    if(wb) wb.style.display = "block";
+  } else {
+    if(navSignup) navSignup.classList.remove("hidden");
+    if(navSignin) navSignin.classList.remove("hidden");
+    if(navSignOut) navSignOut.classList.add("hidden");
+    if(chip) chip.style.display = "none";
+    if(wb) wb.style.display = "none";
+    if(saved){
+      var sfirst = saved.name.split(" ")[0];
+      if(heroBtn){
+        heroBtn.removeAttribute("data-goto");
+        heroBtn.setAttribute("data-scrollto", "signup");
+        heroBtn.setAttribute("data-auth", "signin");
+        heroBtn.innerHTML = icon("log-in") + "Sign in as " + esc(sfirst);
+      }
+      if(ledeCta) ledeCta.textContent = "Welcome back, " + sfirst + " — sign in to pick up your progress where you left off.";
+      if(heading) heading.textContent = "Welcome back — sign in";
+      if(pitch) pitch.textContent = "Your account and progress are saved on this device, " + sfirst + ". Sign in to continue — your dashboard is tracking:";
+      var sa = document.getElementById("savedAccount");
+      if(sa){
+        sa.classList.remove("hidden");
+        document.getElementById("savedAvatar").textContent = initialsOf(saved.name);
+        document.getElementById("savedName").textContent = saved.name;
+        document.getElementById("savedEmail").textContent = saved.email;
+      }
+      var qb = document.getElementById("quickSigninBtn");
+      if(qb){ qb.classList.remove("hidden"); document.getElementById("quickSigninLabel").textContent = "Sign in as " + sfirst; }
+      var or = document.getElementById("signinOr"); if(or) or.classList.remove("hidden");
+      var siEmail = document.getElementById("siEmail"); if(siEmail && !siEmail.value) siEmail.value = saved.email;
+      showAuthForm("signin");
+    } else {
+      if(heroBtn){
+        heroBtn.removeAttribute("data-goto");
+        heroBtn.setAttribute("data-auth", "signup");
+        heroBtn.setAttribute("data-scrollto", "signup");
+        heroBtn.innerHTML = icon("user-round-plus") + "Create free account";
+      }
+      if(ledeCta) ledeCta.textContent = "Create a free account to track your progress lesson by lesson.";
+      if(heading) heading.textContent = "Create your free learner account";
+      if(pitch) pitch.textContent = "An account turns this page into your personal study plan. Your dashboard tracks:";
+      showAuthForm(authFormMode === "none" ? "signup" : authFormMode);
+    }
+  }
   refreshIcons();
+}
+function syncLoggedInChrome(){ applyAuthChrome(); }
+function doSignOut(){
+  if(state.profile) state.savedProfile = state.profile;
+  state.profile = null;
+  authFormMode = state.savedProfile ? "signin" : "signup";
+  saveState();
+  applyAuthChrome();
+  if(state.view === "dash") renderDash();
+  if(state.view === "home") renderHomeModules();
+}
+function doSignIn(){
+  if(!state.savedProfile) return false;
+  state.profile = state.savedProfile;
+  saveState();
+  restoreProfileUI();
+  applyAuthChrome();
+  return true;
 }
 function restoreProfileUI(){
   if(!state.profile) return;
@@ -744,12 +864,19 @@ function showView(name){
 document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click", function(){ showView(t.dataset.view); }); });
 document.addEventListener("click", function(e){
   var g = e.target.closest("[data-goto]"); if(g){ showView(g.dataset.goto); }
-  var s = e.target.closest("[data-scrollto]"); if(s){ document.getElementById(s.dataset.scrollto).scrollIntoView({behavior:"smooth"}); }
+  var s = e.target.closest("[data-scrollto]"); if(s){ if(s.dataset.auth) showAuthForm(s.dataset.auth); document.getElementById(s.dataset.scrollto).scrollIntoView({behavior:"smooth"}); }
 });
 document.getElementById("navSignupBtn").addEventListener("click", function(){
+  showAuthForm("signup");
   showView("home");
   setTimeout(function(){ document.getElementById("signup").scrollIntoView({behavior:"smooth"}); }, 30);
 });
+document.getElementById("navSigninBtn").addEventListener("click", function(){
+  showAuthForm("signin");
+  showView("home");
+  setTimeout(function(){ document.getElementById("signup").scrollIntoView({behavior:"smooth"}); }, 30);
+});
+document.getElementById("navSignOutBtn").addEventListener("click", function(){ doSignOut(); });
 
 /* ---------------- home ---------------- */
 document.getElementById("heroStats").innerHTML =
@@ -775,6 +902,7 @@ function renderHomeModules(){
 }
 renderHomeModules();
 restoreProfileUI();
+applyAuthChrome();
 document.getElementById("homeModules").addEventListener("click", function(e){
   var c = e.target.closest("[data-open-module]"); if(!c) return;
   openModuleInCourse(c.dataset.openModule, true);
@@ -794,6 +922,7 @@ document.getElementById("signupForm").addEventListener("submit", function(e){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please enter a valid email address.");
   if(pass.length < 6) return fail("Please choose a password of at least 6 characters.");
   state.profile = { name:name, email:email, examDate:date || null };
+  state.savedProfile = state.profile;
   saveState();
   document.getElementById("signupForm").classList.add("hidden");
   var wb = document.getElementById("welcomeBox");
@@ -805,6 +934,24 @@ document.getElementById("signupForm").addEventListener("submit", function(e){
   document.getElementById("chipName").textContent = name;
   document.getElementById("chipAvatar").textContent = name.split(/\s+/).map(function(w){return w[0];}).slice(0,2).join("").toUpperCase();
   syncLoggedInChrome();
+});
+/* ---------------- sign in / sign out ---------------- */
+document.getElementById("showSigninLink").addEventListener("click", function(){ showAuthForm("signin"); refreshIcons(); });
+document.getElementById("showSignupLink").addEventListener("click", function(){ showAuthForm("signup"); refreshIcons(); });
+document.getElementById("welcomeSignOutBtn").addEventListener("click", function(){ doSignOut(); });
+document.getElementById("quickSigninBtn").addEventListener("click", function(){
+  if(doSignIn()) showView("dash");
+});
+document.getElementById("signinForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var email = document.getElementById("siEmail").value.trim();
+  var err = document.getElementById("signinError");
+  function fail(msg){ err.textContent = msg; err.style.display = "block"; }
+  err.style.display = "none";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please enter the email address you signed up with.");
+  if(!state.savedProfile) return fail("No account is saved in this browser yet — create your free account first, and it will be here to sign in to next time.");
+  if(email.toLowerCase() !== state.savedProfile.email.toLowerCase()) return fail("That email doesn't match the account saved on this device (" + state.savedProfile.email + "). Check the address, or create a new account instead.");
+  if(doSignIn()) showView("dash");
 });
 function formatDate(iso){
   var d = new Date(iso + "T00:00:00");
@@ -1045,7 +1192,7 @@ function finishQuiz(completed, aborted){
   var weak = Object.keys(ecoStat).filter(function(e){ return pct(ecoStat[e].c, ecoStat[e].t) < 70; });
   shell.innerHTML =
     '<div class="results"><div class="mono" style="font-size:.78rem;color:var(--ink2);letter-spacing:.05em">'+esc(quiz.label.toUpperCase())+' — RESULTS</div>' +
-    '<div style="display:flex;gap:22px;align-items:baseline;flex-wrap:wrap;margin:10px 0 4px"><span class="score-big">'+score+'%</span><span style="color:var(--ink2)">'+correct+' of '+quiz.qs.length+' correct'+(state.profile ? ' · saved to '+esc(state.profile.name.split(" ")[0])+'’s dashboard' : ' · create a free account to track attempts like this on a dashboard')+'</span></div>' +
+    '<div style="display:flex;gap:22px;align-items:baseline;flex-wrap:wrap;margin:10px 0 4px"><span class="score-big">'+score+'%</span><span style="color:var(--ink2)">'+correct+' of '+quiz.qs.length+' correct'+(state.profile ? ' · saved to '+esc(state.profile.name.split(" ")[0])+'’s dashboard' : state.savedProfile ? ' · sign in to see attempts like this on your dashboard' : ' · create a free account to track attempts like this on a dashboard')+'</span></div>' +
     '<p style="margin:0 0 20px;color:var(--ink2)">'+(score>=75 ? "Strong work — that is at or above the level most candidates aim for before booking the real exam. Keep the other domains warm with drills." : score>=55 ? "A solid base. The breakdown below shows exactly which domain to repair next — drills there will move this fastest." : "This is what practice is for. Revisit the lessons behind the missed questions below, then retake — scores climb quickly on the second pass.")+'</p>' +
     '<h3 style="margin:0 0 12px">Score by ECO domain</h3>'+ecoHtml +
     (weak.length ? '<p style="color:var(--ink2)">Focus next: <strong style="color:var(--ink)">'+weak.map(function(e){return ECO_LABELS[e];}).join(", ")+'</strong> — run a domain drill or revisit those modules in the course.</p>' : '<p style="color:var(--ink2)">No domain below 70% — well balanced.</p>') +
@@ -1161,16 +1308,25 @@ function renderDash(){
   var doneCount = Object.keys(state.completed).length;
   var total = flatLessons.length;
   if(!state.profile){
+    var saved = state.savedProfile;
     body.innerHTML =
       '<div style="padding-top:34px;max-width:640px"><h2 class="sec">Your personal dashboard</h2>' +
-      '<p class="sec-sub">Create a free account and this page becomes your study command center: lesson progress across all 16 modules, every quiz and mock attempt with scores, accuracy by ECO domain, flashcard mastery, and a countdown to your exam date.</p>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignup">'+icon("user-round-plus")+'Create free account</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Browse the course first</button></div>' +
-      (state.attempts.length || doneCount ? '<p style="margin-top:18px;color:var(--ink2)">You have already studied as a guest in this browser — '+doneCount+' lesson'+(doneCount===1?"":"s")+' completed and '+state.attempts.length+' attempt'+(state.attempts.length===1?"":"s")+' taken. Create an account and they will show here under your name.</p>' : '') +
+      (saved
+        ? '<p class="sec-sub">Welcome back, '+esc(saved.name.split(" ")[0])+' — you are signed out. Sign in to see your study command center: lesson progress across all 16 modules, every quiz and mock attempt with scores, accuracy by ECO domain, flashcard mastery, and your exam countdown.</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignin">'+icon("log-in")+'Sign in as '+esc(saved.name.split(" ")[0])+'</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Browse the course first</button></div>'
+        : '<p class="sec-sub">Create a free account and this page becomes your study command center: lesson progress across all 16 modules, every quiz and mock attempt with scores, accuracy by ECO domain, flashcard mastery, and a countdown to your exam date.</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignup">'+icon("user-round-plus")+'Create free account</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Browse the course first</button></div>') +
+      (!saved && (state.attempts.length || doneCount) ? '<p style="margin-top:18px;color:var(--ink2)">You have already studied as a guest in this browser — '+doneCount+' lesson'+(doneCount===1?"":"s")+' completed and '+state.attempts.length+' attempt'+(state.attempts.length===1?"":"s")+' taken. Create an account and they will show here under your name.</p>' : '') +
       '</div>';
-    document.getElementById("dashSignup").addEventListener("click", function(){
+    var ds = document.getElementById("dashSignup");
+    if(ds) ds.addEventListener("click", function(){
+      showAuthForm("signup");
       showView("home");
       setTimeout(function(){ document.getElementById("signup").scrollIntoView({behavior:"smooth"}); }, 30);
     });
+    var di = document.getElementById("dashSignin");
+    if(di) di.addEventListener("click", function(){ if(doSignIn()) renderDash(); });
+    refreshIcons();
     return;
   }
   var p = state.profile;
@@ -1196,7 +1352,7 @@ function renderDash(){
   }).join("");
   body.innerHTML =
     '<div class="dash-grid">' +
-      '<div class="dash-card"><h3>'+icon("graduation-cap")+'Welcome back, '+esc(p.name.split(" ")[0])+'</h3><div class="big">'+pct(doneCount,total)+'%</div><p>'+doneCount+' of '+total+' lessons completed across the 16 modules.</p><div class="bar"><i style="width:'+pct(doneCount,total)+'%"></i></div></div>' +
+      '<div class="dash-card"><h3>'+icon("graduation-cap")+'Welcome back, '+esc(p.name.split(" ")[0])+'</h3><div class="big">'+pct(doneCount,total)+'%</div><p>'+doneCount+' of '+total+' lessons completed across the 16 modules.</p><div class="bar"><i style="width:'+pct(doneCount,total)+'%"></i></div><div style="margin-top:14px"><button class="btn small plain" id="dashSignOut">'+icon("log-out")+'Sign out</button></div></div>' +
       '<div class="dash-card"><h3>'+icon("calendar-clock")+'Exam countdown</h3>' + (p.examDate ? '<div class="big" style="font-size:1.55rem;padding:6px 0">'+countdown+'</div><p>Target: '+formatDate(p.examDate)+'</p>' : '<p style="margin-bottom:10px">No target date set yet — a date makes the plan real.</p>') +
         '<div style="display:flex;gap:8px;margin-top:8px"><input type="date" id="dashDate" value="'+(p.examDate||"")+'" style="flex:1;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit" aria-label="Target exam date" /><button class="btn small" id="dashDateBtn">Set</button></div></div>' +
       '<div class="dash-card"><h3>'+icon("chart-column")+'Practice performance</h3><div class="big">'+state.attempts.length+'</div><p>attempts taken · best score '+(state.attempts.length ? best+"%" : "—")+' · '+Object.keys(state.flashKnown).length+' flashcards marked “know it”.</p></div>' +
@@ -1209,6 +1365,8 @@ function renderDash(){
         }).join("") : '<p style="margin-top:8px">No attempts yet — your checkpoints, drills, and mock exams will appear here. <a href="#" data-goto-link="sim">Open the simulator →</a></p>') +
       '</div>' +
     '</div>';
+  var dso = document.getElementById("dashSignOut");
+  if(dso) dso.addEventListener("click", function(){ doSignOut(); });
   document.getElementById("dashDateBtn").addEventListener("click", function(){
     var v = document.getElementById("dashDate").value;
     state.profile.examDate = v || null;
