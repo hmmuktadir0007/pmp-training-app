@@ -99,18 +99,31 @@
   .profile-chip .avatar img,.profile-menu-head .avatar img,.saved-account .avatar img,.avatar-lg img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
   .profile-chip .chip-chev{width:16px;height:16px;color:var(--muted-foreground);flex:none}
   .profile-menu-wrap{position:relative}
-  .profile-menu{position:absolute;right:0;top:calc(100% + 8px);width:288px;max-width:88vw;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lift);padding:6px;z-index:90}
+  .profile-menu{position:absolute;right:0;top:calc(100% + 8px);width:288px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 96px);overflow-y:auto;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lift);padding:6px;z-index:90}
   .profile-menu.hidden{display:none!important}
   .profile-menu-head{display:flex;align-items:center;gap:11px;padding:10px 10px 12px;border-bottom:1px solid var(--line-soft);margin-bottom:6px}
   .profile-menu-head .avatar{width:40px;height:40px;border-radius:50%;background:var(--primary);color:var(--primary-foreground);display:grid;place-items:center;font-weight:700;font-size:.92rem;overflow:hidden;flex:none}
   .profile-menu-head .who{min-width:0;flex:1}
-  .profile-menu-head .who strong{display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
-  .profile-menu-head .who span{display:block;color:var(--muted-foreground);font-size:.84rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .profile-menu-head .who .sync-line{color:var(--primary);font-size:.78rem;font-weight:600}
+  .profile-menu-head .who strong{display:block;line-height:1.3;white-space:normal;overflow-wrap:break-word;font-size:.95rem}
+  .profile-menu-head .who span{display:block;color:var(--muted-foreground);font-size:.84rem;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+  .profile-menu-head .who .sync-line{color:var(--primary);font-size:.78rem;font-weight:600;line-height:1.4}
   .profile-menu-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;border-radius:10px;padding:10px 10px;font-size:.94rem;font-weight:500;color:var(--foreground);min-height:2.6rem;cursor:pointer;font-family:inherit}
   .profile-menu-item:hover{background:var(--secondary)}
   .profile-menu-item svg{width:17px;height:17px;flex:none}
   .profile-menu-divider{height:1px;background:var(--line-soft);margin:6px 4px}
+  /* The profile chip is not always at the right edge of the header: on
+     narrower screens it wraps onto its own row at the left, where a
+     right-anchored dropdown extends past the left edge of the screen
+     and clips its items. (An earlier fix only covered max-width:760px,
+     which missed tablets, landscape phones, and any width where the
+     chip wraps but the hamburger breakpoint doesn't apply.) Anchor the
+     dropdown to the chip's inline-start edge instead, cap its width to
+     the viewport, and let the toggle script clamp it on screen at any
+     width as a final guarantee. */
+  html,body{overflow-x:clip}
+  @media (max-width:1024px){
+    .profile-menu{inset-inline-start:0;inset-inline-end:auto;width:min(288px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
+  }
   /* profile & settings pages */
   .profile-shell,.settings-shell{max-width:780px;margin:0 auto;padding:36px 0 12px}
   @media (max-width:640px){ .profile-shell,.settings-shell{padding-top:26px} }
@@ -961,7 +974,7 @@ function applyAuthChrome(){
       setAvatarContent(document.getElementById("menuAvatar"), p);
       var mn = document.getElementById("menuName"); if(mn) mn.textContent = p.name;
       var me = document.getElementById("menuEmail"); if(me) me.textContent = p.email;
-      var ms = document.getElementById("menuSync"); if(ms) ms.textContent = state.server ? "Server account · progress syncs across devices" : "Device account · saved on this device only";
+      var ms = document.getElementById("menuSync"); if(ms) ms.textContent = state.server ? "Server account · progress syncs across devices" : (p.server ? "Server account · sign in again to sync" : "Device account · saved on this device only");
     }
     /* Hero: swap the sign-up prompt for a dashboard link and drop the
        "create a free account" sentence from the lede — the visitor is
@@ -1044,6 +1057,7 @@ function applyAuthChrome(){
 function syncLoggedInChrome(){ applyAuthChrome(); }
 function doSignOut(){
   if(typeof closeProfileMenu === "function") closeProfileMenu();
+  syncConflictNotice = false;
   if(state.server){ apiSend("POST", "/auth/logout", {}).catch(function(){}); state.server = false; }
   if(state.profile) state.savedProfile = state.profile;
   state.profile = null;
@@ -1062,6 +1076,43 @@ function doSignIn(){
   restoreProfileUI();
   applyAuthChrome();
   return true;
+}
+/* Finish a device-local sign-in, migrating the account to the server
+   when that is what is missing. This is the fix for split progress
+   (e.g. 1% on the phone, 0% on the PC with the "same" account): an
+   account created on one device before it could reach the server
+   lives only in that browser, its lesson completions are never pushed
+   (pushLessonComplete no-ops without a server session), and signing
+   in on another device creates / finds a separate server account
+   with none of that progress. When the sign-in form was used, the
+   server was reached and no server account matched these credentials
+   (fromServer), and the typed password meets the server minimum,
+   create the server account with the same email and password and
+   adopt that session — pullServerProgress then unions this device's
+   completions into the account and pushes the local-only ones up, so
+   every device converges on the same progress. A 409 means a server
+   account with this email already exists under a different password
+   (typically created on another device): the device sign-in stands,
+   but the dashboard shows exactly that and how to merge — sign in
+   with the other password, which adopts the server session and runs
+   the same union. Any other failure also keeps the device sign-in,
+   exactly as before. */
+var syncConflictNotice = false;
+function completeLocalSignIn(fromServer, pass){
+  if(!doSignIn()) return;
+  var prof = state.savedProfile;
+  if(fromServer && prof && pass && pass.length >= 8){
+    apiSend("POST", "/auth/signup", { name: prof.name, email: prof.email, password: pass, exam_date: prof.examDate || null }).then(function(res){
+      if(res.status === 201 && res.data && res.data.user){
+        adoptServerSession(res.data.user, pass, function(){ showView("dash"); });
+        return;
+      }
+      if(res.status === 409) syncConflictNotice = true;
+      showView("dash");
+    }).catch(function(){ showView("dash"); });
+    return;
+  }
+  showView("dash");
 }
 function restoreProfileUI(){
   if(!state.profile) return;
@@ -1131,6 +1182,7 @@ function keepForEmail(email){
    hash is cached too, purely so the pre-existing offline sign-in on
    this device keeps working if the server is ever unreachable. */
 function adoptServerSession(user, passwordOpt, done){
+  syncConflictNotice = false;
   var prof = profileFromServer(user, keepForEmail(user.email));
   state.profile = prof;
   state.savedProfile = prof;
@@ -1228,7 +1280,18 @@ function initServerSession(){
       adoptServerSession(res.data.user, null, null);
     } else if(res.status === 401){
       state.server = false;
+      /* The session cookie is gone, but that does not make a server
+         account a device account: keep the profile's server marker so
+         the menu says "sign in again to sync" instead of claiming the
+         account is saved on this device only. A server profile with
+         no device password, though, has no way back in on this device
+         — present it as signed out rather than as a signed-in account
+         whose progress silently stopped syncing. */
+      if(state.profile && state.profile.server && !state.profile.passHash){
+        state.profile = null;
+      }
       saveState();
+      applyAuthChrome();
     }
   }).catch(function(){ /* server unreachable — device-local mode continues */ });
 }
@@ -1294,18 +1357,48 @@ if(menuToggle){
 var profileChipBtn = document.getElementById("profileChip");
 var profileMenuEl = document.getElementById("profileMenu");
 function closeProfileMenu(){
-  if(profileMenuEl) profileMenuEl.classList.add("hidden");
+  if(profileMenuEl){ profileMenuEl.classList.add("hidden"); profileMenuEl.style.left = ""; profileMenuEl.style.right = ""; }
   if(profileChipBtn) profileChipBtn.setAttribute("aria-expanded","false");
+}
+/* Final guarantee that the dropdown is fully on screen: after it is
+   shown, measure it and, if it sticks out on either side, shift it
+   with an inline left offset (relative to its wrap) until it sits
+   inside the viewport with a 12px margin. Runs at every width, so it
+   also covers the cases CSS anchoring alone can't foresee. */
+function clampProfileMenu(){
+  if(!profileMenuEl) return;
+  profileMenuEl.style.left = ""; profileMenuEl.style.right = "";
+  var r = profileMenuEl.getBoundingClientRect();
+  var margin = 12, vw = window.innerWidth;
+  if(r.width >= vw - margin * 2) return; /* CSS already caps the width */
+  var shift = 0;
+  if(r.left < margin) shift = margin - r.left;
+  else if(r.right > vw - margin) shift = (vw - margin) - r.right;
+  if(!shift) return;
+  var cs = window.getComputedStyle(profileMenuEl);
+  var base = (cs.left !== "auto") ? parseFloat(cs.left) : (profileMenuEl.offsetParent ? profileMenuEl.offsetParent.clientWidth - r.width - parseFloat(cs.right || 0) : 0);
+  profileMenuEl.style.right = "auto";
+  profileMenuEl.style.left = (base + shift) + "px";
+  if(profileMenuEl.getBoundingClientRect().left < margin){
+    /* Still out (wrap itself partly off screen): pin to the viewport. */
+    var wr = profileMenuEl.offsetParent ? profileMenuEl.offsetParent.getBoundingClientRect() : { left: 0 };
+    profileMenuEl.style.left = (margin - wr.left) + "px";
+  }
 }
 function toggleProfileMenu(){
   if(!profileMenuEl) return;
   var willOpen = profileMenuEl.classList.contains("hidden");
-  if(willOpen){ profileMenuEl.classList.remove("hidden"); if(profileChipBtn) profileChipBtn.setAttribute("aria-expanded","true"); refreshIcons(); }
+  if(willOpen){ profileMenuEl.classList.remove("hidden"); if(profileChipBtn) profileChipBtn.setAttribute("aria-expanded","true"); refreshIcons(); clampProfileMenu(); }
   else closeProfileMenu();
 }
 if(profileChipBtn){
   profileChipBtn.addEventListener("click", function(e){ e.stopPropagation(); toggleProfileMenu(); });
 }
+/* Rotating the phone or resizing the window while the menu is open
+   re-runs the clamp, so it can't be left stranded off screen. */
+window.addEventListener("resize", function(){
+  if(profileMenuEl && !profileMenuEl.classList.contains("hidden")) clampProfileMenu();
+});
 document.addEventListener("click", function(e){
   if(profileMenuEl && !profileMenuEl.classList.contains("hidden")){
     var wrap = document.getElementById("profileMenuWrap");
@@ -1500,7 +1593,7 @@ document.getElementById("signinForm").addEventListener("submit", function(e){
       if(!pass) return fail("Please enter your password.");
       hashPassword(saved.email, pass).then(function(h){
         if(h !== saved.passHash) return fail(fromServer ? "Email or password is incorrect." : "That password doesn't match the one set for this account on this device. Try again, or use the saved account above if you set it up without a password.");
-        if(doSignIn()) showView("dash");
+        completeLocalSignIn(fromServer, pass);
       });
       return;
     }
@@ -1509,11 +1602,11 @@ document.getElementById("signinForm").addEventListener("submit", function(e){
     if(pass && pass.length >= 6){
       hashPassword(saved.email, pass).then(function(h){
         saved.passHash = h;
-        if(doSignIn()) showView("dash");
+        completeLocalSignIn(fromServer, pass);
       });
       return;
     }
-    if(doSignIn()) showView("dash");
+    completeLocalSignIn(fromServer, pass);
   }
   /* Primary path: sign in against the server account. On success the
      account's synced progress is pulled down (adoptServerSession). */
@@ -1941,6 +2034,7 @@ function renderDash(){
     return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.9rem"><span><span class="mono" style="color:var(--ink2)">'+m.number+'</span> '+esc(m.title)+'</span><span class="mono">'+d+'/'+m.lessons.length+'</span></div><div class="bar"><i style="width:'+pct(d, m.lessons.length)+'%"></i></div></div>';
   }).join("");
   body.innerHTML =
+    (syncConflictNotice ? '<div class="dash-card" style="margin-bottom:14px"><h3>'+icon("cloud-upload")+'The progress on this device is not synced to your account yet</h3><p style="margin-top:8px">An account with '+esc(p.email)+' already exists on the PMP Prep server — most likely created on another device with a different password — so this device signed in locally, and the progress shown here ('+doneCount+' of '+total+' lessons) is stored only in this browser. To merge it into your account: sign out from your profile menu, then sign in with the password you used on your other device. Signing in that way pulls the account\u2019s progress down and adds this device\u2019s progress to it, so both devices show the same totals.</p></div>' : '') +
     '<div class="dash-grid">' +
       '<div class="dash-card"><h3>'+icon("graduation-cap")+'Welcome back, '+esc(givenName(p.name))+'</h3><div class="big">'+pct(doneCount,total)+'%</div><p>'+doneCount+' of '+total+' lessons completed across the 16 modules.</p><div class="bar"><i style="width:'+pct(doneCount,total)+'%"></i></div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small plain" data-dash-profile>'+icon("user-round")+'Profile</button><button class="btn small plain" data-dash-settings>'+icon("settings")+'Settings</button></div></div>' +
       '<div class="dash-card"><h3>'+icon("calendar-clock")+'Exam countdown</h3>' + (p.examDate ? '<div class="big" style="font-size:1.55rem;padding:6px 0">'+countdown+'</div><p>Target: '+formatDate(p.examDate)+'</p>' : '<p style="margin-bottom:10px">No target date set yet — a date makes the plan real.</p>') +
