@@ -410,11 +410,11 @@
   <section class="view active" id="view-home">
     <div class="hero">
       <h1>Pass the PMP<sup style="font-size:.4em">®</sup> on the current exam — <em>free and open to everyone.</em></h1>
-      <p class="lede">Every chapter of The Standard for Project Management and the PMBOK® Guide as structured lessons, a timed exam simulator weighted to PMI's July 2026 Examination Content Outline, and the full artifacts, glossary, and flashcard library. Create a free account to track your progress lesson by lesson.</p>
+      <p class="lede" id="heroLede">Every chapter of The Standard for Project Management and the PMBOK® Guide as structured lessons, a timed exam simulator weighted to PMI's July 2026 Examination Content Outline, and the full artifacts, glossary, and flashcard library. <span id="heroLedeCta">Create a free account to track your progress lesson by lesson.</span></p>
       <div class="hero-ctas">
         <button class="btn" data-goto="course"><i data-lucide="book-open"></i>Start the course</button>
         <button class="btn ghost" data-goto="sim"><i data-lucide="timer"></i>Take a mock exam</button>
-        <button class="btn plain" data-scrollto="signup"><i data-lucide="user-round-plus"></i>Create free account</button>
+        <button class="btn plain" id="heroSignupBtn" data-scrollto="signup"><i data-lucide="user-round-plus"></i>Create free account</button>
       </div>
       <div class="focus-note"><span class="dot" aria-hidden="true"><i data-lucide="focus"></i></span><p><strong>Study in short, focused sessions.</strong> <span>Twenty-five quiet minutes, one lesson at a time — then a checkpoint to lock it in. No noise, no clutter: just the book, your notes, and steady progress toward exam day.</span></p></div>
       <div class="stats" id="heroStats"></div>
@@ -448,8 +448,8 @@
 
     <div class="signup-band" id="signup">
       <div>
-        <h2>Create your free learner account</h2>
-        <p class="pitch">An account turns this page into your personal study plan. Your dashboard tracks:</p>
+        <h2 id="signupHeading">Create your free learner account</h2>
+        <p class="pitch" id="signupPitch">An account turns this page into your personal study plan. Your dashboard tracks:</p>
         <ul class="checklist">
           <li><span class="ck"><i data-lucide="check"></i></span>Lessons completed across all 16 modules</li>
           <li><span class="ck"><i data-lucide="check"></i></span>Every checkpoint, drill, and mock exam attempt, with scores</li>
@@ -628,6 +628,33 @@ function loadState(){
     if(typeof data.libTab === "string" && ["artifacts","glossary","acronyms","formulas","flashcards"].indexOf(data.libTab) >= 0) state.libTab = data.libTab;
   }catch(e){ /* corrupted or unavailable storage — start fresh */ }
 }
+function syncLoggedInChrome(){
+  if(!state.profile) return;
+  var p = state.profile;
+  var first = p.name.split(" ")[0];
+  /* Header CTA */
+  var navBtn = document.getElementById("navSignupBtn");
+  if(navBtn) navBtn.classList.add("hidden");
+  /* Hero: swap the sign-up prompt for a dashboard link and drop the
+     "create a free account" sentence from the lede — the visitor is
+     already signed in (profile chip is showing), so asking them to
+     create an account again is wrong. */
+  var heroBtn = document.getElementById("heroSignupBtn");
+  if(heroBtn){
+    heroBtn.removeAttribute("data-scrollto");
+    heroBtn.setAttribute("data-goto", "dash");
+    heroBtn.innerHTML = icon("layout-dashboard") + "Go to my dashboard";
+  }
+  var ledeCta = document.getElementById("heroLedeCta");
+  if(ledeCta) ledeCta.textContent = "Welcome back, " + first + " — your progress is tracked lesson by lesson on your dashboard.";
+  /* Sign-up band: the form is hidden in favour of the welcome box, so
+     the band heading must stop inviting sign-up too. */
+  var heading = document.getElementById("signupHeading");
+  if(heading) heading.textContent = "Your learner account";
+  var pitch = document.getElementById("signupPitch");
+  if(pitch) pitch.textContent = "You're signed in, " + first + ". Your dashboard is already tracking:";
+  refreshIcons();
+}
 function restoreProfileUI(){
   if(!state.profile) return;
   var p = state.profile;
@@ -645,8 +672,7 @@ function restoreProfileUI(){
     document.getElementById("chipName").textContent = p.name;
     document.getElementById("chipAvatar").textContent = p.name.split(/\s+/).map(function(w){ return w[0]; }).slice(0,2).join("").toUpperCase();
   }
-  var navBtn = document.getElementById("navSignupBtn");
-  if(navBtn) navBtn.classList.add("hidden");
+  syncLoggedInChrome();
 }
 loadState();
 
@@ -778,7 +804,7 @@ document.getElementById("signupForm").addEventListener("submit", function(e){
   chip.style.display = "inline-flex";
   document.getElementById("chipName").textContent = name;
   document.getElementById("chipAvatar").textContent = name.split(/\s+/).map(function(w){return w[0];}).slice(0,2).join("").toUpperCase();
-  document.getElementById("navSignupBtn").classList.add("hidden");
+  syncLoggedInChrome();
 });
 function formatDate(iso){
   var d = new Date(iso + "T00:00:00");
