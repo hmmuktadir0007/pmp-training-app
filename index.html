@@ -670,7 +670,7 @@
   <section class="view" id="view-settings">
     <div class="settings-shell">
       <h1>Settings</h1>
-      <p class="page-sub">Update your personal information, profile image, and password. Name and exam date save to your server account and sync across devices; your profile image is kept on this device.</p>
+      <p class="page-sub">Update your personal information, profile image, and password. Name, exam date, and profile image save to your server account and sync across devices.</p>
 
       <div class="settings-card">
         <h2><i data-lucide="image"></i>Profile image</h2>
@@ -1140,11 +1140,12 @@ loadState();
    The app is wired to the PMP Prep API Worker (Hono + D1). Auth uses an
    httpOnly session cookie, so every call sends credentials:"include".
    Server accounts are the primary path: sign-up / sign-in go to the
-   server, progress (lessons, flashcards, attempts) syncs both ways, and
-   signing in on a new device pulls the account's progress down. If the
-   server cannot be reached at all (offline, blocked), the app falls
-   back to the device-local account behaviour it had before, so nothing
-   ever hard-breaks — state.server says which mode the profile is in. */
+   server, progress (lessons, flashcards, attempts) and the profile
+   image sync both ways, and signing in on a new device pulls the
+   account's progress and picture down. If the server cannot be reached
+   at all (offline, blocked), the app falls back to the device-local
+   account behaviour it had before, so nothing ever hard-breaks —
+   state.server says which mode the profile is in. */
 var API_BASE = "https://pmp-prep-api.hossainmd-muktadir.workers.dev/api/v1";
 function apiSend(method, path, body){
   var opts = { method: method, credentials: "include", headers: { "Content-Type": "application/json" } };
@@ -1160,12 +1161,27 @@ function apiSend(method, path, body){
 function apiGet(path){ return apiSend("GET", path); }
 function profileFromServer(u, keep){
   keep = keep || {};
+  /* Avatar: the server's picture wins — it is the shared copy every
+     device pulls down. A device-local picture is kept only when the
+     server has none yet (it is then pushed up by adoptServerSession,
+     so an older PC-only picture is not lost). Never let an empty local
+     value overwrite a server picture. */
+  var serverAvatar = (typeof u.avatar_url === "string" && u.avatar_url.indexOf("data:image/") === 0) ? u.avatar_url : null;
   return {
     name: u.name, email: u.email, examDate: u.exam_date || null,
-    avatar: keep.avatar || null,
+    avatar: serverAvatar || keep.avatar || null,
     passHash: keep.passHash || null,
     server: true
   };
+}
+/* Push this device's picture to the server (or clear it there).
+   Fire-and-forget for the UI — the local copy is already saved — but
+   report a failure so a silent sync loss is visible in Settings. */
+function syncAvatarToServer(avatar){
+  if(!state.server) return Promise.resolve(false);
+  return apiSend("PATCH", "/me", { avatar_url: avatar || null }).then(function(res){
+    return res.status === 200;
+  }).catch(function(){ return false; });
 }
 function keepForEmail(email){
   var keep = {};
@@ -1188,6 +1204,13 @@ function adoptServerSession(user, passwordOpt, done){
   state.savedProfile = prof;
   state.server = true;
   saveState();
+  /* Migrate a device-only picture up: if the server has no avatar yet
+     but this device does, upload it so other devices see it too. If
+     the server already has one, profileFromServer used it and nothing
+     is pushed — the server copy is never overwritten by a local one. */
+  if(!user.avatar_url && prof.avatar){
+    syncAvatarToServer(prof.avatar).catch(function(){});
+  }
   function finish(){
     saveState();
     applyAuthChrome();
@@ -2114,8 +2137,8 @@ function renderSettings(){
     : "Changing your email changes the address you sign in with on this device. If you change it, you'll be asked to set a new password below, since your current password was created for the previous email.";
   var studyText = document.getElementById("settingsStudyText");
   if(studyText) studyText.textContent = state.server
-    ? "Your lessons, attempts, and flashcards sync to your PMP Prep server account, so they follow you across devices — signing in on a new device pulls them down. A copy is also kept in this browser so the app keeps working offline. To leave this device, use Sign out from your profile menu in the header."
-    : "Your lessons, attempts, and flashcards are saved in this browser on this device, so they survive a refresh — they don't sync across devices yet. To leave this device, use Sign out from your profile menu in the header; your account and progress stay saved here for your next sign-in.";
+    ? "Your lessons, attempts, flashcards, and profile image sync to your PMP Prep server account, so they follow you across devices — signing in on a new device pulls them down. A copy is also kept in this browser so the app keeps working offline. To leave this device, use Sign out from your profile menu in the header."
+    : "Your lessons, attempts, flashcards, and profile image are saved in this browser on this device, so they survive a refresh — they don't sync across devices yet. To leave this device, use Sign out from your profile menu in the header; your account and progress stay saved here for your next sign-in.";
   var curField = document.getElementById("currentPassField");
   var passSub = document.getElementById("settingsPassSub");
   var passForm = document.getElementById("settingsPassForm");
@@ -2169,6 +2192,14 @@ if(avatarInput){
           applyAuthChrome();
           renderSettings();
           ok.classList.add("show");
+          /* Sync the picture to the server account so it shows on every
+             signed-in device. If the upload fails, the picture is still
+             saved on this device — say so instead of claiming it synced. */
+          if(state.server){
+            syncAvatarToServer(dataUrl).then(function(synced){
+              if(!synced){ ok.textContent = "Profile image saved on this device, but it couldn't be synced to your account just now — it will upload when you sign in again."; }
+            });
+          }
           refreshIcons();
         }catch(ex){
           err.textContent = "That image couldn't be saved in this browser. Please try a smaller photo.";
@@ -2189,6 +2220,7 @@ if(avatarRemoveBtn){
     saveState();
     applyAuthChrome();
     renderSettings();
+    if(state.server){ syncAvatarToServer(null).catch(function(){}); }
     var ok = document.getElementById("avatarSuccess");
     if(ok){ ok.textContent = "Profile image removed — your initials are shown instead."; ok.classList.add("show"); }
   });
