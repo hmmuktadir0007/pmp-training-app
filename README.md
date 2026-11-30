@@ -12,3 +12,5 @@ Note: this is a static site. Accounts and progress are stored in each visitor's 
 ## Deploy
 
 Static site — serve `index.html` from any static host, e.g. Cloudflare Pages or GitHub Pages. No build step required.
+
+Live site: https://pmp-training-app.pages.dev
