@@ -195,6 +195,31 @@
   .auth-or{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:.8rem;font-weight:600;letter-spacing:.04em}
   .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--border)}
 
+  /* ---------- dedicated sign-in / sign-up pages ---------- */
+  .auth-shell{max-width:470px;margin:0 auto;padding:52px 0 12px}
+  @media (max-width:640px){ .auth-shell{padding:34px 0 8px} }
+  .auth-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px}
+  .auth-brand .logo-mark{width:52px;height:52px;border-radius:14px;margin-bottom:12px}
+  .auth-brand .logo-mark svg{width:52px;height:52px}
+  .auth-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px 30px;box-shadow:var(--shadow-lift)}
+  @media (max-width:640px){ .auth-card{padding:26px 20px} }
+  .auth-card h1{font-family:"Newsreader",Georgia,serif;font-size:1.75rem;font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0 0 8px;text-align:center}
+  .auth-card .auth-sub{color:var(--ink2);margin:0 0 22px;font-size:.97rem;line-height:1.6;text-align:center}
+  .auth-form{display:grid;gap:14px}
+  .form-info{display:none;background:var(--amber-soft);color:var(--ink);border-radius:12px;padding:13px 14px;font-size:.92rem;line-height:1.55}
+  .form-info.show{display:block}
+  .form-info p{margin:0 0 10px}
+  .form-info p:last-child{margin-bottom:0}
+  .form-info .btn{width:100%}
+  .auth-alt{text-align:center;color:var(--ink2);font-size:.94rem;margin:20px 0 0;line-height:1.6}
+  .auth-alt button{background:none;border:none;padding:0;min-height:0;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+  .auth-back{display:inline-flex;align-items:center;gap:7px;color:var(--ink2);font-size:.9rem;font-weight:600;text-decoration:none;margin-bottom:18px}
+  .auth-back:hover{color:var(--ink)}
+  .auth-back svg{width:15px;height:15px}
+  .band-auth{display:grid;gap:14px;background:var(--surface);color:var(--ink);border-radius:20px;padding:24px;box-shadow:0 16px 36px rgba(0,0,0,.14)}
+  .band-auth h3{margin:0;font-family:"Newsreader",Georgia,serif;font-size:1.3rem;font-weight:600}
+  .band-auth p{margin:0;color:var(--ink2);font-size:.95rem;line-height:1.6}
+
   /* ---------- course ---------- */
   .course-layout{display:grid;grid-template-columns:350px 1fr;gap:26px;align-items:start;padding-top:36px}
   @media (max-width:900px){ .course-layout{grid-template-columns:1fr} }
@@ -426,7 +451,7 @@
       <div class="hero-ctas">
         <button class="btn" data-goto="course"><i data-lucide="book-open"></i>Start the course</button>
         <button class="btn ghost" data-goto="sim"><i data-lucide="timer"></i>Take a mock exam</button>
-        <button class="btn plain" id="heroSignupBtn" data-scrollto="signup"><i data-lucide="user-round-plus"></i>Create free account</button>
+        <button class="btn plain" id="heroSignupBtn" data-auth="signup"><i data-lucide="user-round-plus"></i>Create free account</button>
       </div>
       <div class="focus-note"><span class="dot" aria-hidden="true"><i data-lucide="focus"></i></span><p><strong>Study in short, focused sessions.</strong> <span>Twenty-five quiet minutes, one lesson at a time — then a checkpoint to lock it in. No noise, no clutter: just the book, your notes, and steady progress toward exam day.</span></p></div>
       <div class="stats" id="heroStats"></div>
@@ -470,29 +495,28 @@
         </ul>
       </div>
       <div>
-        <form class="signup" id="signupForm" novalidate>
-          <div class="form-error" id="signupError"></div>
-          <div class="field"><label for="suName">Full name</label><input id="suName" type="text" autocomplete="name" placeholder="e.g. Ayesha Rahman" /></div>
-          <div class="field"><label for="suEmail">Email address</label><input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
-          <div class="field"><label for="suPass">Password</label><input id="suPass" type="password" autocomplete="new-password" placeholder="At least 6 characters" /></div>
-          <div class="field"><label for="suDate">Target exam date (optional)</label><input id="suDate" type="date" /></div>
-          <button class="btn" type="submit" style="width:100%"><i data-lucide="user-round-plus"></i>Create my free account</button>
-          <p class="form-note">Free for all PMP aspirants. Your profile and progress are saved in this browser on this device, so they survive a refresh — they don't sync across devices yet. Prefer to look around first? The full course, simulator, and library are open below — no account needed to study.</p>
-          <p class="auth-switch">Already created an account on this device? <button type="button" id="showSigninLink">Sign in</button></p>
-        </form>
-        <form class="signup hidden" id="signinForm" novalidate>
-          <div class="form-error" id="signinError"></div>
-          <div class="saved-account hidden" id="savedAccount">
-            <span class="avatar" id="savedAvatar">?</span>
-            <span class="who"><strong id="savedName">Learner</strong><span id="savedEmail"></span></span>
+        <div class="band-auth" id="bandAuthCard">
+          <div id="bandGuest">
+            <h3>Start in a minute</h3>
+            <p>Create a free account, or sign in if you already made one on this device. Your lessons, attempts, and flashcards are saved in this browser, so they survive a refresh.</p>
+            <div style="display:grid;gap:10px;margin-top:16px">
+              <button class="btn" data-auth="signup" style="width:100%"><i data-lucide="user-round-plus"></i>Create free account</button>
+              <button class="btn plain" data-auth="signin" style="width:100%"><i data-lucide="log-in"></i>Sign in</button>
+            </div>
           </div>
-          <button class="btn hidden" type="button" id="quickSigninBtn" style="width:100%"><i data-lucide="log-in"></i><span id="quickSigninLabel">Sign in</span></button>
-          <div class="auth-or hidden" id="signinOr">OR SIGN IN WITH YOUR EMAIL</div>
-          <div class="field"><label for="siEmail">Email address</label><input id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
-          <button class="btn" type="submit" style="width:100%"><i data-lucide="log-in"></i>Sign in</button>
-          <p class="form-note">Accounts here live in this browser, and sign-up passwords are never stored on the device — so signing back in only asks for the email you signed up with, on this device. Your lessons, attempts, and flashcards come back with it.</p>
-          <p class="auth-switch">New to PMP Prep? <button type="button" id="showSignupLink">Create a free account</button></p>
-        </form>
+          <div id="bandSaved" class="hidden">
+            <h3 id="bandSavedTitle">Welcome back</h3>
+            <p>Your account is saved on this device. Sign in to pick up your progress where you left off.</p>
+            <div class="saved-account" style="margin-top:14px">
+              <span class="avatar" id="bandSavedAvatar">?</span>
+              <span class="who"><strong id="bandSavedName">Learner</strong><span id="bandSavedEmail"></span></span>
+            </div>
+            <div style="display:grid;gap:10px;margin-top:14px">
+              <button class="btn" id="bandSigninBtn" style="width:100%"><i data-lucide="log-in"></i><span id="bandSigninLabel">Sign in</span></button>
+              <button class="btn plain" data-auth="signup" style="width:100%"><i data-lucide="user-round-plus"></i>Create a different account</button>
+            </div>
+          </div>
+        </div>
         <div class="welcome-box" id="welcomeBox">
           <h3 id="welcomeTitle">Welcome aboard!</h3>
           <p id="welcomeText"></p>
@@ -570,6 +594,68 @@
     <div id="dashBody"></div>
   </section>
 
+  <!-- ================= SIGN UP (dedicated page) ================= -->
+  <section class="view" id="view-signup">
+    <div class="auth-shell">
+      <a class="auth-back" href="#" data-goto="home"><i data-lucide="arrow-left"></i>Back to home</a>
+      <div class="auth-brand">
+        <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="52" height="52"><path d="M14 30V10h7.4c4 0 7 2.6 7 6.3 0 3.6-2.8 6-6.6 6h-4.6" stroke="#FFF9EC" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="27" r="3" fill="#E89A6B"/></svg></span>
+        <span class="logo-type" style="align-items:center"><span class="wordmark">PMP <em>Prep</em></span><span class="sub">Course · Exam Simulator</span></span>
+      </div>
+      <div class="auth-card">
+        <h1>Create your free account</h1>
+        <p class="auth-sub">Your dashboard will track lessons across all 16 modules, every quiz and mock attempt, accuracy by ECO domain, and a countdown to your exam date.</p>
+        <form class="auth-form" id="signupForm" novalidate>
+          <div class="form-error" id="signupError"></div>
+          <div class="form-info" id="signupNotice">
+            <p id="signupNoticeText"></p>
+            <button class="btn" type="button" id="signupNoticeBtn"><i data-lucide="log-in"></i>Sign in instead</button>
+          </div>
+          <div class="field"><label for="suName">Full name</label><input id="suName" type="text" autocomplete="name" placeholder="e.g. Ayesha Rahman" /></div>
+          <div class="field"><label for="suEmail">Email address</label><input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+          <div class="field"><label for="suPass">Password</label><input id="suPass" type="password" autocomplete="new-password" placeholder="At least 6 characters" /></div>
+          <div class="field"><label for="suDate">Target exam date (optional)</label><input id="suDate" type="date" /></div>
+          <button class="btn" type="submit" style="width:100%"><i data-lucide="user-round-plus"></i>Create my free account</button>
+          <p class="form-note">Free for all PMP aspirants. Your account and progress are saved in this browser on this device, so they survive a refresh — they don't sync across devices yet, so sign up on the device you study on. The full course, simulator, and library are open without an account if you'd rather look around first.</p>
+        </form>
+        <p class="auth-alt">Already have an account on this device? <button type="button" id="showSigninLink">Sign in</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SIGN IN (dedicated page) ================= -->
+  <section class="view" id="view-signin">
+    <div class="auth-shell">
+      <a class="auth-back" href="#" data-goto="home"><i data-lucide="arrow-left"></i>Back to home</a>
+      <div class="auth-brand">
+        <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="52" height="52"><path d="M14 30V10h7.4c4 0 7 2.6 7 6.3 0 3.6-2.8 6-6.6 6h-4.6" stroke="#FFF9EC" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="27" r="3" fill="#E89A6B"/></svg></span>
+        <span class="logo-type" style="align-items:center"><span class="wordmark">PMP <em>Prep</em></span><span class="sub">Course · Exam Simulator</span></span>
+      </div>
+      <div class="auth-card">
+        <h1>Welcome back</h1>
+        <p class="auth-sub">Sign in to the account saved in this browser — your lessons, attempts, and flashcards come back with it.</p>
+        <form class="auth-form" id="signinForm" novalidate>
+          <div class="form-error" id="signinError"></div>
+          <div class="form-info" id="signinNotice">
+            <p id="signinNoticeText"></p>
+            <button class="btn" type="button" id="signinCreateBtn"><i data-lucide="user-round-plus"></i>Create an account with this email</button>
+          </div>
+          <div class="saved-account hidden" id="savedAccount">
+            <span class="avatar" id="savedAvatar">?</span>
+            <span class="who"><strong id="savedName">Learner</strong><span id="savedEmail"></span></span>
+          </div>
+          <button class="btn hidden" type="button" id="quickSigninBtn" style="width:100%"><i data-lucide="log-in"></i><span id="quickSigninLabel">Sign in</span></button>
+          <div class="auth-or hidden" id="signinOr">OR SIGN IN WITH YOUR EMAIL</div>
+          <div class="field"><label for="siEmail">Email address</label><input id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+          <div class="field"><label for="siPass">Password</label><input id="siPass" type="password" autocomplete="current-password" placeholder="Your account password" /></div>
+          <button class="btn" type="submit" style="width:100%"><i data-lucide="log-in"></i>Sign in</button>
+          <p class="form-note" id="signinNote">Accounts here live in this browser on this device. If you signed up on a different phone or browser, your account won't be found here — create a free account on this device and it will be here next time.</p>
+        </form>
+        <p class="auth-alt">New to PMP Prep? <button type="button" id="showSignupLink">Create a free account</button></p>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="foot-brand"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30"><path d="M14 30V10h7.4c4 0 7 2.6 7 6.3 0 3.6-2.8 6-6.6 6h-4.6" stroke="#FFF9EC" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="27" r="3" fill="#E89A6B"/></svg></span><strong>PMP <em style="color:var(--primary)">Prep</em></strong></div>
     <p>An open study app for PMP aspirants, structured on the PMBOK® Guide – Seventh Edition (The Standard for Project Management + the PMBOK® Guide) and aligned to PMI's Examination Content Outline effective 9 July 2026 (People 33% · Process 41% · Business Environment 26%; 180 questions in 240 minutes). PMBOK® Guide – Eighth Edition bridge material is being added, starting with the update lesson in Module 01. All lessons, questions, and definitions are original study material written for this app; no text is reproduced from the guidebook. PMP and PMBOK are registered marks of the Project Management Institute, Inc. This app is not affiliated with or endorsed by PMI.</p>
@@ -640,10 +726,10 @@ function loadState(){
     var data = JSON.parse(raw);
     if(!data || data.version !== 1) return;
     if(data.profile && typeof data.profile === "object" && data.profile.name && data.profile.email){
-      state.profile = { name:String(data.profile.name), email:String(data.profile.email), examDate: data.profile.examDate || null };
+      state.profile = { name:String(data.profile.name), email:String(data.profile.email), examDate: data.profile.examDate || null, passHash: data.profile.passHash || null };
     }
     if(data.savedProfile && typeof data.savedProfile === "object" && data.savedProfile.name && data.savedProfile.email){
-      state.savedProfile = { name:String(data.savedProfile.name), email:String(data.savedProfile.email), examDate: data.savedProfile.examDate || null };
+      state.savedProfile = { name:String(data.savedProfile.name), email:String(data.savedProfile.email), examDate: data.savedProfile.examDate || null, passHash: data.savedProfile.passHash || null };
     }
     if(data.completed && typeof data.completed === "object" && !Array.isArray(data.completed)) state.completed = data.completed;
     if(Array.isArray(data.attempts)){
@@ -655,26 +741,48 @@ function loadState(){
     if(typeof data.flashIdx === "number" && isFinite(data.flashIdx)) state.flashIdx = data.flashIdx;
     if(data.currentLesson && lessonIndex[data.currentLesson] !== undefined) state.currentLesson = data.currentLesson;
     if(data.openModule && modById[data.openModule]) state.openModule = data.openModule;
-    if(typeof data.view === "string" && ["home","course","sim","library","dash"].indexOf(data.view) >= 0) state.view = data.view;
+    if(typeof data.view === "string" && ["home","course","sim","library","dash","signin","signup"].indexOf(data.view) >= 0) state.view = data.view;
     if(typeof data.libTab === "string" && ["artifacts","glossary","acronyms","formulas","flashcards"].indexOf(data.libTab) >= 0) state.libTab = data.libTab;
   }catch(e){ /* corrupted or unavailable storage — start fresh */ }
 }
 function initialsOf(name){ return String(name || "?").split(/\s+/).map(function(w){ return w[0]; }).slice(0,2).join("").toUpperCase(); }
-/* Which account form the band shows: "signup", "signin", or "none"
-   (signed in — the welcome box takes the forms' place). */
+/* Sign-in and sign-up are dedicated pages (their own views), like a
+   standard website — nothing scrolls the visitor down the home page to
+   a buried form any more. showAuthForm(mode) navigates to that page. */
 var authFormMode = "signup";
 function showAuthForm(mode){
   authFormMode = mode;
-  var su = document.getElementById("signupForm");
-  var si = document.getElementById("signinForm");
-  if(su) su.classList.toggle("hidden", mode !== "signup");
-  if(si) si.classList.toggle("hidden", mode !== "signin");
+  if(mode === "signup" || mode === "signin") showView(mode);
+}
+/* Passwords are never stored in plain text. Sign-up stores a salted
+   SHA-256 hash (email + password) on the device so sign-in can check
+   the password like a standard site; accounts created before this
+   have no hash and sign in with email only, optionally setting a
+   password on that sign-in. */
+function hashPassword(email, pass){
+  var material = String(email || "").toLowerCase() + "::" + String(pass || "");
+  if(window.crypto && window.crypto.subtle && window.crypto.subtle.digest){
+    return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(material)).then(function(buf){
+      return "sha256:" + Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+    }).catch(function(){ return fallbackHash(material); });
+  }
+  return Promise.resolve(fallbackHash(material));
+}
+function fallbackHash(material){
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for(var i = 0; i < material.length; i++){
+    var ch = material.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return "fnv:" + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
 }
 /* Two-way account chrome. Signed in: profile chip + Sign out, no
    sign-up prompts anywhere. Signed out: Sign in sits next to Create
-   free account in the header, the hero and the band offer Sign in —
-   restoring the profile saved on this device when there is one —
-   instead of only ever offering Create free account. */
+   free account in the header, and the hero and the home band route to
+   the dedicated sign-in / sign-up pages — restoring the profile saved
+   on this device when there is one. */
 function applyAuthChrome(){
   var p = state.profile;
   var saved = state.savedProfile;
@@ -687,6 +795,9 @@ function applyAuthChrome(){
   var heading = document.getElementById("signupHeading");
   var pitch = document.getElementById("signupPitch");
   var wb = document.getElementById("welcomeBox");
+  var bandCard = document.getElementById("bandAuthCard");
+  var bandGuest = document.getElementById("bandGuest");
+  var bandSaved = document.getElementById("bandSaved");
   if(p){
     var first = p.name.split(" ")[0];
     if(navSignup) navSignup.classList.add("hidden");
@@ -702,16 +813,17 @@ function applyAuthChrome(){
        already signed in, so asking them to create an account again
        is wrong. */
     if(heroBtn){
+      heroBtn.removeAttribute("data-auth");
       heroBtn.removeAttribute("data-scrollto");
       heroBtn.setAttribute("data-goto", "dash");
       heroBtn.innerHTML = icon("layout-dashboard") + "Go to my dashboard";
     }
     if(ledeCta) ledeCta.textContent = "Welcome back, " + first + " — your progress is tracked lesson by lesson on your dashboard.";
-    /* Sign-up band: the forms give way to the welcome box, so the band
-       heading must stop inviting sign-up too. */
+    /* Home band: the account card gives way to the welcome box, so the
+       band heading must stop inviting sign-up too. */
     if(heading) heading.textContent = "Your learner account";
     if(pitch) pitch.textContent = "You're signed in, " + first + ". Your dashboard is already tracking:";
-    showAuthForm("none");
+    if(bandCard) bandCard.classList.add("hidden");
     if(wb) wb.style.display = "block";
   } else {
     if(navSignup) navSignup.classList.remove("hidden");
@@ -719,17 +831,30 @@ function applyAuthChrome(){
     if(navSignOut) navSignOut.classList.add("hidden");
     if(chip) chip.style.display = "none";
     if(wb) wb.style.display = "none";
+    if(bandCard) bandCard.classList.remove("hidden");
     if(saved){
       var sfirst = saved.name.split(" ")[0];
       if(heroBtn){
         heroBtn.removeAttribute("data-goto");
-        heroBtn.setAttribute("data-scrollto", "signup");
+        heroBtn.removeAttribute("data-scrollto");
         heroBtn.setAttribute("data-auth", "signin");
         heroBtn.innerHTML = icon("log-in") + "Sign in as " + esc(sfirst);
       }
       if(ledeCta) ledeCta.textContent = "Welcome back, " + sfirst + " — sign in to pick up your progress where you left off.";
       if(heading) heading.textContent = "Welcome back — sign in";
       if(pitch) pitch.textContent = "Your account and progress are saved on this device, " + sfirst + ". Sign in to continue — your dashboard is tracking:";
+      /* Home band: show the saved account, not the generic pitch. */
+      if(bandGuest) bandGuest.classList.add("hidden");
+      if(bandSaved){
+        bandSaved.classList.remove("hidden");
+        document.getElementById("bandSavedTitle").textContent = "Welcome back, " + sfirst;
+        document.getElementById("bandSavedAvatar").textContent = initialsOf(saved.name);
+        document.getElementById("bandSavedName").textContent = saved.name;
+        document.getElementById("bandSavedEmail").textContent = saved.email;
+        document.getElementById("bandSigninLabel").textContent = "Sign in as " + sfirst;
+      }
+      /* Sign-in page: saved-account card + quick sign-in sit above the
+         email form, exactly like a standard site's account picker. */
       var sa = document.getElementById("savedAccount");
       if(sa){
         sa.classList.remove("hidden");
@@ -741,18 +866,21 @@ function applyAuthChrome(){
       if(qb){ qb.classList.remove("hidden"); document.getElementById("quickSigninLabel").textContent = "Sign in as " + sfirst; }
       var or = document.getElementById("signinOr"); if(or) or.classList.remove("hidden");
       var siEmail = document.getElementById("siEmail"); if(siEmail && !siEmail.value) siEmail.value = saved.email;
-      showAuthForm("signin");
     } else {
       if(heroBtn){
         heroBtn.removeAttribute("data-goto");
+        heroBtn.removeAttribute("data-scrollto");
         heroBtn.setAttribute("data-auth", "signup");
-        heroBtn.setAttribute("data-scrollto", "signup");
         heroBtn.innerHTML = icon("user-round-plus") + "Create free account";
       }
       if(ledeCta) ledeCta.textContent = "Create a free account to track your progress lesson by lesson.";
       if(heading) heading.textContent = "Create your free learner account";
       if(pitch) pitch.textContent = "An account turns this page into your personal study plan. Your dashboard tracks:";
-      showAuthForm(authFormMode === "none" ? "signup" : authFormMode);
+      if(bandGuest) bandGuest.classList.remove("hidden");
+      if(bandSaved) bandSaved.classList.add("hidden");
+      var sa2 = document.getElementById("savedAccount"); if(sa2) sa2.classList.add("hidden");
+      var qb2 = document.getElementById("quickSigninBtn"); if(qb2) qb2.classList.add("hidden");
+      var or2 = document.getElementById("signinOr"); if(or2) or2.classList.add("hidden");
     }
   }
   refreshIcons();
@@ -778,8 +906,6 @@ function doSignIn(){
 function restoreProfileUI(){
   if(!state.profile) return;
   var p = state.profile;
-  var form = document.getElementById("signupForm");
-  if(form) form.classList.add("hidden");
   var wb = document.getElementById("welcomeBox");
   if(wb){
     wb.style.display = "block";
@@ -852,6 +978,9 @@ if(menuToggle){
   });
 }
 function showView(name){
+  /* A signed-in learner has no business on the auth pages — send them
+     to their dashboard instead, like a standard site does. */
+  if(state.profile && (name === "signin" || name === "signup")) name = "dash";
   state.view = name;
   saveState();
   closeMainMenu();
@@ -863,18 +992,17 @@ function showView(name){
 }
 document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click", function(){ showView(t.dataset.view); }); });
 document.addEventListener("click", function(e){
-  var g = e.target.closest("[data-goto]"); if(g){ showView(g.dataset.goto); }
-  var s = e.target.closest("[data-scrollto]"); if(s){ if(s.dataset.auth) showAuthForm(s.dataset.auth); document.getElementById(s.dataset.scrollto).scrollIntoView({behavior:"smooth"}); }
+  var a = e.target.closest("[data-auth]"); if(a){ e.preventDefault(); showView(a.dataset.auth); return; }
+  var g = e.target.closest("[data-goto]"); if(g){ e.preventDefault(); showView(g.dataset.goto); return; }
+  var s = e.target.closest("[data-scrollto]"); if(s){ var el = document.getElementById(s.dataset.scrollto); if(el) el.scrollIntoView({behavior:"smooth"}); }
 });
-document.getElementById("navSignupBtn").addEventListener("click", function(){
-  showAuthForm("signup");
-  showView("home");
-  setTimeout(function(){ document.getElementById("signup").scrollIntoView({behavior:"smooth"}); }, 30);
-});
-document.getElementById("navSigninBtn").addEventListener("click", function(){
-  showAuthForm("signin");
-  showView("home");
-  setTimeout(function(){ document.getElementById("signup").scrollIntoView({behavior:"smooth"}); }, 30);
+document.getElementById("navSignupBtn").addEventListener("click", function(){ showView("signup"); });
+document.getElementById("navSigninBtn").addEventListener("click", function(){ showView("signin"); });
+document.getElementById("bandSigninBtn").addEventListener("click", function(){
+  /* Accounts with a password go to the sign-in page to enter it;
+     older email-only accounts sign straight in from the band. */
+  if(state.savedProfile && state.savedProfile.passHash){ showView("signin"); return; }
+  if(doSignIn()) showView("dash");
 });
 document.getElementById("navSignOutBtn").addEventListener("click", function(){ doSignOut(); });
 
@@ -909,6 +1037,7 @@ document.getElementById("homeModules").addEventListener("click", function(e){
 });
 
 /* ---------------- sign up ---------------- */
+document.getElementById("signupNoticeBtn").addEventListener("click", function(){ showView("signin"); });
 document.getElementById("signupForm").addEventListener("submit", function(e){
   e.preventDefault();
   var name = document.getElementById("suName").value.trim();
@@ -916,41 +1045,94 @@ document.getElementById("signupForm").addEventListener("submit", function(e){
   var pass = document.getElementById("suPass").value;
   var date = document.getElementById("suDate").value;
   var err = document.getElementById("signupError");
+  var notice = document.getElementById("signupNotice");
   function fail(msg){ err.textContent = msg; err.style.display = "block"; }
   err.style.display = "none";
+  notice.classList.remove("show");
   if(name.length < 2) return fail("Please enter your name so your dashboard and results carry it.");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please enter a valid email address.");
   if(pass.length < 6) return fail("Please choose a password of at least 6 characters.");
-  state.profile = { name:name, email:email, examDate:date || null };
-  state.savedProfile = state.profile;
-  saveState();
-  document.getElementById("signupForm").classList.add("hidden");
-  var wb = document.getElementById("welcomeBox");
-  wb.style.display = "block";
-  document.getElementById("welcomeTitle").textContent = "Welcome, " + name.split(" ")[0] + " — your account is ready.";
-  document.getElementById("welcomeText").textContent = "Signed in as " + email + "." + (date ? " Your exam countdown is set for " + formatDate(date) + " — it is live on your dashboard." : " Add a target exam date any time from your dashboard to start the countdown.") + " Lessons you complete and every quiz or mock you take will now be tracked on your dashboard — saved in this browser, so your progress survives a refresh on this device.";
-  var chip = document.getElementById("profileChip");
-  chip.style.display = "inline-flex";
-  document.getElementById("chipName").textContent = name;
-  document.getElementById("chipAvatar").textContent = name.split(/\s+/).map(function(w){return w[0];}).slice(0,2).join("").toUpperCase();
-  syncLoggedInChrome();
+  /* Already signed up with this email on this device? Don't create a
+     duplicate or flash a scary error — point at the sign-in page,
+     where the saved account (and all its progress) is waiting. */
+  if(state.savedProfile && state.savedProfile.email.toLowerCase() === email.toLowerCase()){
+    document.getElementById("signupNoticeText").textContent = "You've already signed up with " + email + " on this device — your account and progress are saved here. Head to the sign-in page to pick up where you left off.";
+    notice.classList.add("show");
+    refreshIcons();
+    return;
+  }
+  hashPassword(email, pass).then(function(passHash){
+    state.profile = { name:name, email:email, examDate:date || null, passHash:passHash };
+    state.savedProfile = state.profile;
+    saveState();
+    var wb = document.getElementById("welcomeBox");
+    document.getElementById("welcomeTitle").textContent = "Welcome, " + name.split(" ")[0] + " — your account is ready.";
+    document.getElementById("welcomeText").textContent = "Signed in as " + email + "." + (date ? " Your exam countdown is set for " + formatDate(date) + " — it is live on your dashboard." : " Add a target exam date any time from your dashboard to start the countdown.") + " Lessons you complete and every quiz or mock you take will now be tracked on your dashboard — saved in this browser, so your progress survives a refresh on this device.";
+    syncLoggedInChrome();
+    showView("dash");
+  });
 });
 /* ---------------- sign in / sign out ---------------- */
-document.getElementById("showSigninLink").addEventListener("click", function(){ showAuthForm("signin"); refreshIcons(); });
-document.getElementById("showSignupLink").addEventListener("click", function(){ showAuthForm("signup"); refreshIcons(); });
+document.getElementById("showSigninLink").addEventListener("click", function(){ showView("signin"); });
+document.getElementById("showSignupLink").addEventListener("click", function(){ showView("signup"); });
 document.getElementById("welcomeSignOutBtn").addEventListener("click", function(){ doSignOut(); });
 document.getElementById("quickSigninBtn").addEventListener("click", function(){
+  if(!state.savedProfile) return;
+  /* Password-protected accounts enter the password in the form below;
+     older email-only accounts sign straight in. */
+  if(state.savedProfile.passHash){
+    var em = document.getElementById("siEmail"); if(em) em.value = state.savedProfile.email;
+    var pw = document.getElementById("siPass"); if(pw) pw.focus();
+    return;
+  }
   if(doSignIn()) showView("dash");
+});
+document.getElementById("signinCreateBtn").addEventListener("click", function(){
+  var email = document.getElementById("siEmail").value.trim();
+  showView("signup");
+  if(email) document.getElementById("suEmail").value = email;
+  var nm = document.getElementById("suName"); if(nm) nm.focus();
 });
 document.getElementById("signinForm").addEventListener("submit", function(e){
   e.preventDefault();
   var email = document.getElementById("siEmail").value.trim();
+  var pass = document.getElementById("siPass").value;
   var err = document.getElementById("signinError");
+  var notice = document.getElementById("signinNotice");
   function fail(msg){ err.textContent = msg; err.style.display = "block"; }
   err.style.display = "none";
+  notice.classList.remove("show");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please enter the email address you signed up with.");
-  if(!state.savedProfile) return fail("No account is saved in this browser yet — create your free account first, and it will be here to sign in to next time.");
-  if(email.toLowerCase() !== state.savedProfile.email.toLowerCase()) return fail("That email doesn't match the account saved on this device (" + state.savedProfile.email + "). Check the address, or create a new account instead.");
+  /* No account on this device is not an error to scold the learner
+     with — accounts live per browser/device, so the usual cause is
+     signing up on a different phone or browser. Explain it calmly
+     (amber notice, not a red error) and offer a one-tap path to
+     create the account here, email already filled in. */
+  if(!state.savedProfile){
+    document.getElementById("signinNoticeText").textContent = "There's no account saved in this browser yet. Accounts here live on the device you signed up on — if you created yours on another phone or browser, it won't be found here. Create your free account on this device and it will be here to sign in to next time.";
+    notice.classList.add("show");
+    refreshIcons();
+    return;
+  }
+  if(email.toLowerCase() !== state.savedProfile.email.toLowerCase()) return fail("That email doesn't match the account saved on this device (" + state.savedProfile.email + "). Check the address, use the saved account above, or create a free account instead.");
+  var saved = state.savedProfile;
+  if(saved.passHash){
+    if(!pass) return fail("Please enter your password.");
+    hashPassword(saved.email, pass).then(function(h){
+      if(h !== saved.passHash) return fail("That password doesn't match the one set for this account on this device. Try again, or use the saved account above if you set it up without a password.");
+      if(doSignIn()) showView("dash");
+    });
+    return;
+  }
+  /* Legacy account (created before passwords were checked): sign in
+     with email, and if a password was typed, adopt it for next time. */
+  if(pass && pass.length >= 6){
+    hashPassword(saved.email, pass).then(function(h){
+      saved.passHash = h;
+      if(doSignIn()) showView("dash");
+    });
+    return;
+  }
   if(doSignIn()) showView("dash");
 });
 function formatDate(iso){
@@ -1319,13 +1501,12 @@ function renderDash(){
       (!saved && (state.attempts.length || doneCount) ? '<p style="margin-top:18px;color:var(--ink2)">You have already studied as a guest in this browser — '+doneCount+' lesson'+(doneCount===1?"":"s")+' completed and '+state.attempts.length+' attempt'+(state.attempts.length===1?"":"s")+' taken. Create an account and they will show here under your name.</p>' : '') +
       '</div>';
     var ds = document.getElementById("dashSignup");
-    if(ds) ds.addEventListener("click", function(){
-      showAuthForm("signup");
-      showView("home");
-      setTimeout(function(){ document.getElementById("signup").scrollIntoView({behavior:"smooth"}); }, 30);
-    });
+    if(ds) ds.addEventListener("click", function(){ showView("signup"); });
     var di = document.getElementById("dashSignin");
-    if(di) di.addEventListener("click", function(){ if(doSignIn()) renderDash(); });
+    if(di) di.addEventListener("click", function(){
+      if(state.savedProfile && state.savedProfile.passHash){ showView("signin"); return; }
+      if(doSignIn()) renderDash();
+    });
     refreshIcons();
     return;
   }
