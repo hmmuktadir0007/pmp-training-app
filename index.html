@@ -106,6 +106,7 @@
   .profile-menu-head .who{min-width:0;flex:1}
   .profile-menu-head .who strong{display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
   .profile-menu-head .who span{display:block;color:var(--muted-foreground);font-size:.84rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .profile-menu-head .who .sync-line{color:var(--primary);font-size:.78rem;font-weight:600}
   .profile-menu-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;border-radius:10px;padding:10px 10px;font-size:.94rem;font-weight:500;color:var(--foreground);min-height:2.6rem;cursor:pointer;font-family:inherit}
   .profile-menu-item:hover{background:var(--secondary)}
   .profile-menu-item svg{width:17px;height:17px;flex:none}
@@ -478,7 +479,7 @@
     <div class="profile-menu-wrap" id="profileMenuWrap">
       <button class="profile-chip" id="profileChip" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu"><span class="avatar" id="chipAvatar">?</span><span id="chipName">Learner</span><i data-lucide="chevron-down" class="chip-chev"></i></button>
       <div class="profile-menu hidden" id="profileMenu" role="menu" aria-label="Account menu">
-        <div class="profile-menu-head"><span class="avatar" id="menuAvatar">?</span><span class="who"><strong id="menuName">Learner</strong><span id="menuEmail"></span></span></div>
+        <div class="profile-menu-head"><span class="avatar" id="menuAvatar">?</span><span class="who"><strong id="menuName">Learner</strong><span id="menuEmail"></span><span class="sync-line" id="menuSync"></span></span></div>
         <button class="profile-menu-item" role="menuitem" id="menuProfileBtn"><i data-lucide="user-round"></i>Profile</button>
         <button class="profile-menu-item" role="menuitem" id="menuSettingsBtn"><i data-lucide="settings"></i>Settings</button>
         <div class="profile-menu-divider" role="separator"></div>
@@ -547,7 +548,7 @@
         <div class="band-auth" id="bandAuthCard">
           <div id="bandGuest">
             <h3>Start in a minute</h3>
-            <p>Create a free account, or sign in if you already made one on this device. Your lessons, attempts, and flashcards are saved in this browser, so they survive a refresh.</p>
+            <p>Create a free account, or sign in if you already have one. Your lessons, attempts, and flashcards sync to your account, so your progress is there on every device.</p>
             <div style="display:grid;gap:10px;margin-top:16px">
               <button class="btn" data-auth="signup" style="width:100%"><i data-lucide="user-round-plus"></i>Create free account</button>
               <button class="btn plain" data-auth="signin" style="width:100%"><i data-lucide="log-in"></i>Sign in</button>
@@ -555,7 +556,7 @@
           </div>
           <div id="bandSaved" class="hidden">
             <h3 id="bandSavedTitle">Welcome back</h3>
-            <p>Your account is saved on this device. Sign in to pick up your progress where you left off.</p>
+            <p>Sign in to pick up your progress where you left off.</p>
             <div class="saved-account" style="margin-top:14px">
               <span class="avatar" id="bandSavedAvatar">?</span>
               <span class="who"><strong id="bandSavedName">Learner</strong><span id="bandSavedEmail"></span></span>
@@ -647,7 +648,7 @@
   <section class="view" id="view-profile">
     <div class="profile-shell">
       <h1>Profile</h1>
-      <p class="page-sub">Your learner profile on this device — how you appear in the header and on your dashboard.</p>
+      <p class="page-sub">Your learner profile — how you appear in the header and on your dashboard, plus your study totals.</p>
       <div id="profileBody"></div>
     </div>
   </section>
@@ -656,7 +657,7 @@
   <section class="view" id="view-settings">
     <div class="settings-shell">
       <h1>Settings</h1>
-      <p class="page-sub">Update your personal information, profile image, and password. Changes are saved in this browser on this device and apply straight away.</p>
+      <p class="page-sub">Update your personal information, profile image, and password. Name and exam date save to your server account and sync across devices; your profile image is kept on this device.</p>
 
       <div class="settings-card">
         <h2><i data-lucide="image"></i>Profile image</h2>
@@ -694,7 +695,7 @@
           <div class="form-error" id="settingsPassError"></div>
           <div class="form-success" id="settingsPassSuccess">Your password has been updated. Use it next time you sign in on this device.</div>
           <div class="field" id="currentPassField"><label for="setCurrentPass">Current password</label><input id="setCurrentPass" type="password" autocomplete="current-password" placeholder="Your current password" /></div>
-          <div class="field"><label for="setNewPass">New password</label><input id="setNewPass" type="password" autocomplete="new-password" placeholder="At least 6 characters" /></div>
+          <div class="field"><label for="setNewPass">New password</label><input id="setNewPass" type="password" autocomplete="new-password" placeholder="At least 8 characters" /></div>
           <div class="field"><label for="setConfirmPass">Confirm new password</label><input id="setConfirmPass" type="password" autocomplete="new-password" placeholder="Repeat the new password" /></div>
           <div><button class="btn" type="submit"><i data-lucide="lock-keyhole"></i>Update password</button></div>
         </form>
@@ -702,7 +703,7 @@
 
       <div class="settings-card">
         <h2><i data-lucide="layout-dashboard"></i>Study account</h2>
-        <p class="card-sub" style="margin-bottom:14px">Your lessons, attempts, and flashcards are saved in this browser on this device, so they survive a refresh — they don't sync across devices yet. To leave this device, use Sign out from your profile menu in the header; your account and progress stay saved here for your next sign-in.</p>
+        <p class="card-sub" style="margin-bottom:14px" id="settingsStudyText">Your lessons, attempts, and flashcards are saved in this browser on this device, so they survive a refresh. To leave this device, use Sign out from your profile menu in the header; your account and progress stay saved here for your next sign-in.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn plain" data-goto="profile"><i data-lucide="user-round"></i>View profile</button><button class="btn plain" data-goto="dash"><i data-lucide="layout-dashboard"></i>Go to dashboard</button></div>
       </div>
     </div>
@@ -727,12 +728,12 @@
           </div>
           <div class="field"><label for="suName">Full name</label><input id="suName" type="text" autocomplete="name" placeholder="e.g. Ayesha Rahman" /></div>
           <div class="field"><label for="suEmail">Email address</label><input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
-          <div class="field"><label for="suPass">Password</label><input id="suPass" type="password" autocomplete="new-password" placeholder="At least 6 characters" /></div>
+          <div class="field"><label for="suPass">Password</label><input id="suPass" type="password" autocomplete="new-password" placeholder="At least 8 characters" /></div>
           <div class="field"><label for="suDate">Target exam date (optional)</label><input id="suDate" type="date" /></div>
           <button class="btn" type="submit" style="width:100%"><i data-lucide="user-round-plus"></i>Create my free account</button>
-          <p class="form-note">Free for all PMP aspirants. Your account and progress are saved in this browser on this device, so they survive a refresh — they don't sync across devices yet, so sign up on the device you study on. The full course, simulator, and library are open without an account if you'd rather look around first.</p>
+          <p class="form-note">Free for all PMP aspirants. Your account is created on the PMP Prep server and your progress syncs across devices — sign in on your phone or desktop and pick up where you left off. The full course, simulator, and library are open without an account if you'd rather look around first.</p>
         </form>
-        <p class="auth-alt">Already have an account on this device? <button type="button" id="showSigninLink">Sign in</button></p>
+        <p class="auth-alt">Already have an account? <button type="button" id="showSigninLink">Sign in</button></p>
       </div>
     </div>
   </section>
@@ -747,7 +748,7 @@
       </div>
       <div class="auth-card">
         <h1>Welcome back</h1>
-        <p class="auth-sub">Sign in to the account saved in this browser — your lessons, attempts, and flashcards come back with it.</p>
+        <p class="auth-sub">Sign in to your PMP Prep account — your lessons, attempts, and flashcards sync from the server and come back with it, on any device.</p>
         <form class="auth-form" id="signinForm" novalidate>
           <div class="form-error" id="signinError"></div>
           <div class="form-info" id="signinNotice">
@@ -763,7 +764,7 @@
           <div class="field"><label for="siEmail">Email address</label><input id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
           <div class="field"><label for="siPass">Password</label><input id="siPass" type="password" autocomplete="current-password" placeholder="Your account password" /></div>
           <button class="btn" type="submit" style="width:100%"><i data-lucide="log-in"></i>Sign in</button>
-          <p class="form-note" id="signinNote">Accounts here live in this browser on this device. If you signed up on a different phone or browser, your account won't be found here — create a free account on this device and it will be here next time.</p>
+          <p class="form-note" id="signinNote">Use the email and password from your PMP Prep account — the same sign-in works on every device, and your progress syncs when you sign in. Accounts created on this device before server accounts launched still sign in here too.</p>
         </form>
         <p class="auth-alt">New to PMP Prep? <button type="button" id="showSignupLink">Create a free account</button></p>
       </div>
@@ -795,7 +796,10 @@ var state = {
   currentLesson: null,
   openModule: null,
   view: "home",                // active tab — restored on refresh
-  libTab: "artifacts"          // active library sub-tab — restored on refresh
+  libTab: "artifacts",         // active library sub-tab — restored on refresh
+  server: false,               // true while the profile is backed by a live server session
+  serverAttempts: null,        // {count, bestPct, eco} summary pulled from the server, if any
+  serverFlashKnown: 0          // flashcards the server counts as known (identity stays local)
 };
 var flatLessons = [];
 MODULES.forEach(function(m){ m.lessons.forEach(function(l){ flatLessons.push({ mod:m, lesson:l }); }); });
@@ -806,9 +810,11 @@ var totalMinutes = flatLessons.reduce(function(s,fl){ return s+fl.lesson.minutes
 /* ---------------- persistence (this browser) ----------------
    Profile, completed lessons, attempts and flashcard state are saved to
    localStorage under a versioned key on every change and restored on
-   load, so a refresh no longer wipes sign-up or progress. This is a
-   local profile only: it lives in this browser on this device and does
-   not sync across devices. The sign-up password is never stored. */
+   load, so a refresh no longer wipes sign-up or progress. This local
+   copy is the offline cache: when a server session is live (see the
+   API layer below) the same state also syncs to the learner's account.
+   The sign-up password itself is never stored — only a salted hash,
+   kept so device-local sign-in keeps working offline. */
 var STORAGE_KEY = "pmp-prep-state:v1";
 function saveState(){
   try{
@@ -828,7 +834,10 @@ function saveState(){
       currentLesson: state.currentLesson,
       openModule: state.openModule,
       view: state.view,
-      libTab: state.libTab
+      libTab: state.libTab,
+      server: !!state.server,
+      serverAttempts: state.serverAttempts || null,
+      serverFlashKnown: state.serverFlashKnown || 0
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   }catch(e){ /* storage full or unavailable (e.g. private mode) — keep working in memory */ }
@@ -840,10 +849,10 @@ function loadState(){
     var data = JSON.parse(raw);
     if(!data || data.version !== 1) return;
     if(data.profile && typeof data.profile === "object" && data.profile.name && data.profile.email){
-      state.profile = { name:String(data.profile.name), email:String(data.profile.email), examDate: data.profile.examDate || null, passHash: data.profile.passHash || null, avatar: (typeof data.profile.avatar === "string" && data.profile.avatar.indexOf("data:image/") === 0) ? data.profile.avatar : null };
+      state.profile = { name:String(data.profile.name), email:String(data.profile.email), examDate: data.profile.examDate || null, passHash: data.profile.passHash || null, server: data.profile.server === true, avatar: (typeof data.profile.avatar === "string" && data.profile.avatar.indexOf("data:image/") === 0) ? data.profile.avatar : null };
     }
     if(data.savedProfile && typeof data.savedProfile === "object" && data.savedProfile.name && data.savedProfile.email){
-      state.savedProfile = { name:String(data.savedProfile.name), email:String(data.savedProfile.email), examDate: data.savedProfile.examDate || null, passHash: data.savedProfile.passHash || null, avatar: (typeof data.savedProfile.avatar === "string" && data.savedProfile.avatar.indexOf("data:image/") === 0) ? data.savedProfile.avatar : null };
+      state.savedProfile = { name:String(data.savedProfile.name), email:String(data.savedProfile.email), examDate: data.savedProfile.examDate || null, passHash: data.savedProfile.passHash || null, server: data.savedProfile.server === true, avatar: (typeof data.savedProfile.avatar === "string" && data.savedProfile.avatar.indexOf("data:image/") === 0) ? data.savedProfile.avatar : null };
     }
     if(data.completed && typeof data.completed === "object" && !Array.isArray(data.completed)) state.completed = data.completed;
     if(Array.isArray(data.attempts)){
@@ -855,6 +864,9 @@ function loadState(){
     if(typeof data.flashIdx === "number" && isFinite(data.flashIdx)) state.flashIdx = data.flashIdx;
     if(data.currentLesson && lessonIndex[data.currentLesson] !== undefined) state.currentLesson = data.currentLesson;
     if(data.openModule && modById[data.openModule]) state.openModule = data.openModule;
+    if(data.server === true) state.server = true;
+    if(data.serverAttempts && typeof data.serverAttempts === "object" && typeof data.serverAttempts.count === "number") state.serverAttempts = data.serverAttempts;
+    if(typeof data.serverFlashKnown === "number" && isFinite(data.serverFlashKnown)) state.serverFlashKnown = data.serverFlashKnown;
     if(typeof data.view === "string" && ["home","course","sim","library","dash","signin","signup","profile","settings"].indexOf(data.view) >= 0) state.view = data.view;
     if(typeof data.libTab === "string" && ["artifacts","glossary","acronyms","formulas","flashcards"].indexOf(data.libTab) >= 0) state.libTab = data.libTab;
   }catch(e){ /* corrupted or unavailable storage — start fresh */ }
@@ -949,6 +961,7 @@ function applyAuthChrome(){
       setAvatarContent(document.getElementById("menuAvatar"), p);
       var mn = document.getElementById("menuName"); if(mn) mn.textContent = p.name;
       var me = document.getElementById("menuEmail"); if(me) me.textContent = p.email;
+      var ms = document.getElementById("menuSync"); if(ms) ms.textContent = state.server ? "Server account · progress syncs across devices" : "Device account · saved on this device only";
     }
     /* Hero: swap the sign-up prompt for a dashboard link and drop the
        "create a free account" sentence from the lede — the visitor is
@@ -985,7 +998,7 @@ function applyAuthChrome(){
       }
       if(ledeCta) ledeCta.textContent = "Welcome back, " + sfirst + " — sign in to pick up your progress where you left off.";
       if(heading) heading.textContent = "Welcome back — sign in";
-      if(pitch) pitch.textContent = "Your account and progress are saved on this device, " + sfirst + ". Sign in to continue — your dashboard is tracking:";
+      if(pitch) pitch.textContent = saved.server ? "Your account and progress sync to your PMP Prep account, " + sfirst + ". Sign in to continue — your dashboard is tracking:" : "Your account and progress are saved on this device, " + sfirst + ". Sign in to continue — your dashboard is tracking:";
       /* Home band: show the saved account, not the generic pitch. */
       if(bandGuest) bandGuest.classList.add("hidden");
       if(bandSaved){
@@ -1031,6 +1044,7 @@ function applyAuthChrome(){
 function syncLoggedInChrome(){ applyAuthChrome(); }
 function doSignOut(){
   if(typeof closeProfileMenu === "function") closeProfileMenu();
+  if(state.server){ apiSend("POST", "/auth/logout", {}).catch(function(){}); state.server = false; }
   if(state.profile) state.savedProfile = state.profile;
   state.profile = null;
   authFormMode = state.savedProfile ? "signin" : "signup";
@@ -1043,6 +1057,7 @@ function doSignOut(){
 function doSignIn(){
   if(!state.savedProfile) return false;
   state.profile = state.savedProfile;
+  state.server = false; /* device-local sign-in — no live server session */
   saveState();
   restoreProfileUI();
   applyAuthChrome();
@@ -1055,7 +1070,7 @@ function restoreProfileUI(){
   if(wb){
     wb.style.display = "block";
     document.getElementById("welcomeTitle").textContent = "Welcome back, " + givenName(p.name) + " — your progress is restored.";
-    document.getElementById("welcomeText").textContent = "Signed in as " + p.email + "." + (p.examDate ? " Your exam countdown is set for " + formatDate(p.examDate) + " — it is live on your dashboard." : " Add a target exam date any time from your dashboard to start the countdown.") + " Your lessons, attempts and flashcards are saved in this browser, so they survive a refresh on this device.";
+    document.getElementById("welcomeText").textContent = "Signed in as " + p.email + "." + (p.examDate ? " Your exam countdown is set for " + formatDate(p.examDate) + " — it is live on your dashboard." : " Add a target exam date any time from your dashboard to start the countdown.") + (state.server ? " Your lessons, attempts and flashcards sync to your account, so your progress follows you across devices." : " Your lessons, attempts and flashcards are saved in this browser, so they survive a refresh on this device.");
   }
   var chip = document.getElementById("profileChip");
   if(chip){
@@ -1069,6 +1084,154 @@ function restoreProfileUI(){
   syncLoggedInChrome();
 }
 loadState();
+
+/* ---------------- server API (Phase 1 backend) ----------------
+   The app is wired to the PMP Prep API Worker (Hono + D1). Auth uses an
+   httpOnly session cookie, so every call sends credentials:"include".
+   Server accounts are the primary path: sign-up / sign-in go to the
+   server, progress (lessons, flashcards, attempts) syncs both ways, and
+   signing in on a new device pulls the account's progress down. If the
+   server cannot be reached at all (offline, blocked), the app falls
+   back to the device-local account behaviour it had before, so nothing
+   ever hard-breaks — state.server says which mode the profile is in. */
+var API_BASE = "https://pmp-prep-api.hossainmd-muktadir.workers.dev/api/v1";
+function apiSend(method, path, body){
+  var opts = { method: method, credentials: "include", headers: { "Content-Type": "application/json" } };
+  if(body !== undefined) opts.body = JSON.stringify(body);
+  return fetch(API_BASE + path, opts).then(function(res){
+    return res.text().then(function(txt){
+      var data = null;
+      try{ data = txt ? JSON.parse(txt) : null; }catch(e){ data = null; }
+      return { status: res.status, ok: res.ok, data: data };
+    });
+  });
+}
+function apiGet(path){ return apiSend("GET", path); }
+function profileFromServer(u, keep){
+  keep = keep || {};
+  return {
+    name: u.name, email: u.email, examDate: u.exam_date || null,
+    avatar: keep.avatar || null,
+    passHash: keep.passHash || null,
+    server: true
+  };
+}
+function keepForEmail(email){
+  var keep = {};
+  [state.profile, state.savedProfile].forEach(function(p){
+    if(p && p.email && p.email.toLowerCase() === String(email || "").toLowerCase()){
+      if(p.avatar) keep.avatar = p.avatar;
+      if(p.passHash) keep.passHash = p.passHash;
+    }
+  });
+  return keep;
+}
+/* Adopt a live server session: the server user becomes the profile.
+   When the password is known (fresh sign-up / sign-in) a local salted
+   hash is cached too, purely so the pre-existing offline sign-in on
+   this device keeps working if the server is ever unreachable. */
+function adoptServerSession(user, passwordOpt, done){
+  var prof = profileFromServer(user, keepForEmail(user.email));
+  state.profile = prof;
+  state.savedProfile = prof;
+  state.server = true;
+  saveState();
+  function finish(){
+    saveState();
+    applyAuthChrome();
+    restoreProfileUI();
+    pullServerProgress();
+    if(done) done();
+  }
+  if(passwordOpt){
+    hashPassword(user.email, passwordOpt).then(function(h){ prof.passHash = h; finish(); }).catch(function(){ finish(); });
+  } else finish();
+}
+/* Pull the account's progress from the server and merge it with what
+   this device already has: lesson completion is a union (nothing is
+   ever un-completed by a sync), local-only completions and known
+   flashcards are pushed up, and the server's attempt / flashcard
+   totals are kept as a summary the dashboard can fall back to when
+   this device has no local attempt history of its own. */
+function pullServerProgress(){
+  if(!state.server) return;
+  apiGet("/progress").then(function(res){
+    if(res.status !== 200 || !res.data) return;
+    var prog = res.data;
+    var serverIds = (prog.lessons && prog.lessons.completed_ids) || [];
+    var serverSet = {};
+    serverIds.forEach(function(id){
+      serverSet[id] = true;
+      if(lessonIndex[id] !== undefined) state.completed[id] = true;
+    });
+    Object.keys(state.completed).forEach(function(id){
+      if(!serverSet[id]) pushLessonComplete(id, true);
+    });
+    if(prog.flashcards && typeof prog.flashcards.known_count === "number") state.serverFlashKnown = prog.flashcards.known_count;
+    Object.keys(state.flashKnown).forEach(function(k){
+      var idx = parseInt(k, 10);
+      if(isFinite(idx)) pushFlashcardReview(idx, true);
+    });
+    if(prog.attempts){
+      state.serverAttempts = {
+        count: prog.attempts.finished_count || prog.attempts.count || 0,
+        bestPct: (typeof prog.attempts.best_score === "number") ? Math.round(prog.attempts.best_score * 100) : null,
+        eco: prog.attempts.eco_accuracy || {}
+      };
+    }
+    if(prog.exam_date && state.profile && !state.profile.examDate){
+      state.profile.examDate = prog.exam_date;
+    }
+    saveState();
+    renderCourseSide();
+    if(typeof renderHomeModules === "function") renderHomeModules();
+    if(state.view === "dash") renderDash();
+    if(state.view === "profile" && typeof renderProfile === "function") renderProfile();
+  }).catch(function(){ /* server unreachable mid-session — local state stands */ });
+}
+function pushLessonComplete(lessonId, completed){
+  if(!state.server) return;
+  apiSend("POST", "/lessons/" + encodeURIComponent(lessonId) + "/complete", { completed: !!completed }).catch(function(){});
+}
+function pushFlashcardReview(idx, known){
+  if(!state.server) return;
+  var card = D.FLASHCARDS[idx];
+  if(!card || !card.id) return;
+  apiSend("POST", "/flashcards/" + encodeURIComponent(card.id) + "/review", { state: known ? "known" : "unknown" }).catch(function(){});
+}
+/* Record a finished quiz on the server: create the attempt from the
+   question ids, post each answer, then finish — the server scores it
+   and keeps it in the account's history. Fire-and-forget: the local
+   attempt is already saved and shown, a sync failure loses nothing
+   the learner can see on this device. */
+function syncAttemptToServer(qs, answers, mode){
+  if(!state.server || !qs || !qs.length) return;
+  var ids = qs.map(function(q){ return q.id; });
+  apiSend("POST", "/attempts", { question_ids: ids, mode: mode || "practice" }).then(function(res){
+    if(!res.data || !res.data.attempt || !res.data.attempt.id) return;
+    var aid = res.data.attempt.id;
+    var patches = ids.filter(function(id){ return answers[id] !== undefined; }).map(function(id){
+      return apiSend("PATCH", "/attempts/" + aid + "/answer", { question_id: id, selected_index: answers[id] }).catch(function(){ return null; });
+    });
+    return Promise.all(patches).then(function(){
+      return apiSend("POST", "/attempts/" + aid + "/finish", {}).catch(function(){ return null; });
+    });
+  }).catch(function(){});
+}
+/* On boot, ask the server who we are. A live session cookie means the
+   learner is signed in with their server account — adopt it and pull
+   progress. Anything else (401, offline, blocked) leaves the restored
+   device-local state exactly as it was. */
+function initServerSession(){
+  apiGet("/me").then(function(res){
+    if(res.status === 200 && res.data && res.data.user){
+      adoptServerSession(res.data.user, null, null);
+    } else if(res.status === 401){
+      state.server = false;
+      saveState();
+    }
+  }).catch(function(){ /* server unreachable — device-local mode continues */ });
+}
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function icon(name){ return '<i data-lucide="'+name+'"></i>'; }
@@ -1184,9 +1347,10 @@ document.addEventListener("click", function(e){
 document.getElementById("navSignupBtn").addEventListener("click", function(){ showView("signup"); });
 document.getElementById("navSigninBtn").addEventListener("click", function(){ showView("signin"); });
 document.getElementById("bandSigninBtn").addEventListener("click", function(){
-  /* Accounts with a password go to the sign-in page to enter it;
-     older email-only accounts sign straight in from the band. */
-  if(state.savedProfile && state.savedProfile.passHash){ showView("signin"); return; }
+  /* Server accounts and password accounts go to the sign-in page to
+     enter the password; older email-only device accounts sign
+     straight in from the band. */
+  if(state.savedProfile && (state.savedProfile.passHash || state.savedProfile.server)){ showView("signin"); return; }
   if(doSignIn()) showView("dash");
 });
 
@@ -1235,26 +1399,52 @@ document.getElementById("signupForm").addEventListener("submit", function(e){
   notice.classList.remove("show");
   if(name.length < 2) return fail("Please enter your name so your dashboard and results carry it.");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please enter a valid email address.");
-  if(pass.length < 6) return fail("Please choose a password of at least 6 characters.");
-  /* Already signed up with this email on this device? Don't create a
-     duplicate or flash a scary error — point at the sign-in page,
-     where the saved account (and all its progress) is waiting. */
-  if(state.savedProfile && state.savedProfile.email.toLowerCase() === email.toLowerCase()){
-    document.getElementById("signupNoticeText").textContent = "You've already signed up with " + email + " on this device — your account and progress are saved here. Head to the sign-in page to pick up where you left off.";
-    notice.classList.add("show");
-    refreshIcons();
-    return;
+  if(pass.length < 8) return fail("Please choose a password of at least 8 characters.");
+  /* Device-local fallback, used only when the account server cannot
+     be reached at all: the account is created on this device exactly
+     as before, so sign-up never hard-fails on a bad connection. */
+  function localSignup(){
+    /* Already signed up with this email on this device? Don't create a
+       duplicate or flash a scary error — point at the sign-in page,
+       where the saved account (and all its progress) is waiting. */
+    if(state.savedProfile && state.savedProfile.email.toLowerCase() === email.toLowerCase()){
+      document.getElementById("signupNoticeText").textContent = "You've already signed up with " + email + " on this device — your account and progress are saved here. Head to the sign-in page to pick up where you left off.";
+      notice.classList.add("show");
+      refreshIcons();
+      return;
+    }
+    hashPassword(email, pass).then(function(passHash){
+      state.profile = { name:name, email:email, examDate:date || null, passHash:passHash, avatar:null };
+      state.savedProfile = state.profile;
+      state.server = false;
+      saveState();
+      var wb = document.getElementById("welcomeBox");
+      document.getElementById("welcomeTitle").textContent = "Welcome, " + givenName(name) + " — your account is ready.";
+      document.getElementById("welcomeText").textContent = "Signed in as " + email + "." + (date ? " Your exam countdown is set for " + formatDate(date) + " — it is live on your dashboard." : " Add a target exam date any time from your dashboard to start the countdown.") + " The account server couldn't be reached just now, so this account is saved on this device for the moment — your progress is tracked here and survives a refresh.";
+      syncLoggedInChrome();
+      showView("dash");
+    });
   }
-  hashPassword(email, pass).then(function(passHash){
-    state.profile = { name:name, email:email, examDate:date || null, passHash:passHash, avatar:null };
-    state.savedProfile = state.profile;
-    saveState();
-    var wb = document.getElementById("welcomeBox");
-    document.getElementById("welcomeTitle").textContent = "Welcome, " + givenName(name) + " — your account is ready.";
-    document.getElementById("welcomeText").textContent = "Signed in as " + email + "." + (date ? " Your exam countdown is set for " + formatDate(date) + " — it is live on your dashboard." : " Add a target exam date any time from your dashboard to start the countdown.") + " Lessons you complete and every quiz or mock you take will now be tracked on your dashboard — saved in this browser, so your progress survives a refresh on this device.";
-    syncLoggedInChrome();
-    showView("dash");
-  });
+  /* Primary path: create the account on the server. */
+  apiSend("POST", "/auth/signup", { name:name, email:email, password:pass, exam_date:date || null }).then(function(res){
+    if(res.status === 201 && res.data && res.data.user){
+      adoptServerSession(res.data.user, pass, function(){
+        document.getElementById("welcomeTitle").textContent = "Welcome, " + givenName(name) + " — your account is ready.";
+        document.getElementById("welcomeText").textContent = "Signed in as " + email + "." + (date ? " Your exam countdown is set for " + formatDate(date) + " — it is live on your dashboard." : " Add a target exam date any time from your dashboard to start the countdown.") + " Lessons you complete and every quiz or mock you take will be tracked on your dashboard and synced to your account, so your progress is there on every device.";
+        showView("dash");
+      });
+      return;
+    }
+    if(res.status === 409){
+      document.getElementById("signupNoticeText").textContent = "An account with " + email + " already exists. Head to the sign-in page to pick up where you left off — your progress is saved to that account.";
+      notice.classList.add("show");
+      refreshIcons();
+      return;
+    }
+    if(res.status === 429) return fail("Too many attempts just now. Please wait a few minutes and try again.");
+    if(res.data && res.data.message) return fail(res.data.message);
+    return fail("Something went wrong creating your account. Please try again.");
+  }).catch(function(){ localSignup(); });
 });
 /* ---------------- sign in / sign out ---------------- */
 document.getElementById("showSigninLink").addEventListener("click", function(){ showView("signin"); });
@@ -1262,9 +1452,9 @@ document.getElementById("showSignupLink").addEventListener("click", function(){ 
 /* (No standalone Sign out in the welcome panel — Sign out lives only in the header profile menu.) */
 document.getElementById("quickSigninBtn").addEventListener("click", function(){
   if(!state.savedProfile) return;
-  /* Password-protected accounts enter the password in the form below;
-     older email-only accounts sign straight in. */
-  if(state.savedProfile.passHash){
+  /* Server and password-protected accounts enter the password in the
+     form below; older email-only device accounts sign straight in. */
+  if(state.savedProfile.passHash || state.savedProfile.server){
     var em = document.getElementById("siEmail"); if(em) em.value = state.savedProfile.email;
     var pw = document.getElementById("siPass"); if(pw) pw.focus();
     return;
@@ -1287,37 +1477,56 @@ document.getElementById("signinForm").addEventListener("submit", function(e){
   err.style.display = "none";
   notice.classList.remove("show");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please enter the email address you signed up with.");
-  /* No account on this device is not an error to scold the learner
-     with — accounts live per browser/device, so the usual cause is
-     signing up on a different phone or browser. Explain it calmly
-     (amber notice, not a red error) and offer a one-tap path to
-     create the account here, email already filled in. */
-  if(!state.savedProfile){
-    document.getElementById("signinNoticeText").textContent = "There's no account saved in this browser yet. Accounts here live on the device you signed up on — if you created yours on another phone or browser, it won't be found here. Create your free account on this device and it will be here to sign in to next time.";
-    notice.classList.add("show");
-    refreshIcons();
-    return;
+  /* Device-local sign-in: the fallback when the server cannot be
+     reached, and the migration path for accounts created on this
+     device before server accounts launched. fromServer is true when
+     the server was reached and rejected these credentials — a local
+     account whose email and password both match still signs in, but
+     failures get the server's plain message, not device wording. */
+  function localSignIn(fromServer){
+    if(!state.savedProfile){
+      if(fromServer) return fail("Email or password is incorrect. If you don't have a PMP Prep account yet, create a free account to get started.");
+      document.getElementById("signinNoticeText").textContent = "There's no account saved in this browser, and the account server couldn't be reached to check for one. If you created your account on another device, it will be here once you're back online — or create a free account on this device and it will be here to sign in to next time.";
+      notice.classList.add("show");
+      refreshIcons();
+      return;
+    }
+    if(email.toLowerCase() !== state.savedProfile.email.toLowerCase()){
+      if(fromServer) return fail("Email or password is incorrect.");
+      return fail("That email doesn't match the account saved on this device (" + state.savedProfile.email + "). Check the address, use the saved account above, or create a free account instead.");
+    }
+    var saved = state.savedProfile;
+    if(saved.passHash){
+      if(!pass) return fail("Please enter your password.");
+      hashPassword(saved.email, pass).then(function(h){
+        if(h !== saved.passHash) return fail(fromServer ? "Email or password is incorrect." : "That password doesn't match the one set for this account on this device. Try again, or use the saved account above if you set it up without a password.");
+        if(doSignIn()) showView("dash");
+      });
+      return;
+    }
+    /* Legacy account (created before passwords were checked): sign in
+       with email, and if a password was typed, adopt it for next time. */
+    if(pass && pass.length >= 6){
+      hashPassword(saved.email, pass).then(function(h){
+        saved.passHash = h;
+        if(doSignIn()) showView("dash");
+      });
+      return;
+    }
+    if(doSignIn()) showView("dash");
   }
-  if(email.toLowerCase() !== state.savedProfile.email.toLowerCase()) return fail("That email doesn't match the account saved on this device (" + state.savedProfile.email + "). Check the address, use the saved account above, or create a free account instead.");
-  var saved = state.savedProfile;
-  if(saved.passHash){
-    if(!pass) return fail("Please enter your password.");
-    hashPassword(saved.email, pass).then(function(h){
-      if(h !== saved.passHash) return fail("That password doesn't match the one set for this account on this device. Try again, or use the saved account above if you set it up without a password.");
-      if(doSignIn()) showView("dash");
-    });
-    return;
-  }
-  /* Legacy account (created before passwords were checked): sign in
-     with email, and if a password was typed, adopt it for next time. */
-  if(pass && pass.length >= 6){
-    hashPassword(saved.email, pass).then(function(h){
-      saved.passHash = h;
-      if(doSignIn()) showView("dash");
-    });
-    return;
-  }
-  if(doSignIn()) showView("dash");
+  /* Primary path: sign in against the server account. On success the
+     account's synced progress is pulled down (adoptServerSession). */
+  apiSend("POST", "/auth/login", { email:email, password:pass }).then(function(res){
+    if(res.status === 200 && res.data && res.data.user){
+      adoptServerSession(res.data.user, pass, function(){ showView("dash"); });
+      return;
+    }
+    if(res.status === 401){ localSignIn(true); return; }
+    if(res.status === 429) return fail("Too many sign-in attempts just now. Please wait a few minutes and try again.");
+    if(res.data && res.data.message) return fail(res.data.message);
+    localSignIn(false);
+  }).catch(function(){ localSignIn(false); });
 });
 function formatDate(iso){
   var d = new Date(iso + "T00:00:00");
@@ -1399,6 +1608,7 @@ function renderReader(){
   document.getElementById("markBtn").addEventListener("click", function(){
     if(state.completed[l.id]) delete state.completed[l.id]; else state.completed[l.id] = true;
     saveState();
+    pushLessonComplete(l.id, !!state.completed[l.id]);
     renderCourseSide(); renderReader();
     if(typeof renderHomeModules === "function") renderHomeModules();
   });
@@ -1550,6 +1760,7 @@ function finishQuiz(completed, aborted){
   var score = pct(correct, quiz.qs.length);
   state.attempts.unshift({ mode: quiz.mode, label: quiz.label, score: correct, total: quiz.qs.length, eco: ecoStat, when: new Date() });
   saveState();
+  syncAttemptToServer(quiz.qs, quiz.answers, quiz.mode);
   var letters = ["A","B","C","D","E"];
   var ecoHtml = Object.keys(ecoStat).map(function(eco){
     var s = ecoStat[eco];
@@ -1660,6 +1871,7 @@ function renderFlash(body){
   document.getElementById("flashKnown").addEventListener("click", function(){
     if(state.flashKnown[flashIdx]) delete state.flashKnown[flashIdx]; else state.flashKnown[flashIdx]=true;
     saveState();
+    pushFlashcardReview(flashIdx, !!state.flashKnown[flashIdx]);
     renderFlash();
   });
   document.getElementById("flashShuffle").addEventListener("click", function(){
@@ -1688,7 +1900,7 @@ function renderDash(){
     if(ds) ds.addEventListener("click", function(){ showView("signup"); });
     var di = document.getElementById("dashSignin");
     if(di) di.addEventListener("click", function(){
-      if(state.savedProfile && state.savedProfile.passHash){ showView("signin"); return; }
+      if(state.savedProfile && (state.savedProfile.passHash || state.savedProfile.server)){ showView("signin"); return; }
       if(doSignIn()) renderDash();
     });
     refreshIcons();
@@ -1707,8 +1919,21 @@ function renderDash(){
     });
   });
   var best = state.attempts.reduce(function(b,a){ return Math.max(b, pct(a.score, a.total)); }, 0);
+  /* When this device has no attempt history of its own but the server
+     account does (signed in on a new device), show the synced totals
+     instead of zeros — the per-attempt rows still come from here. */
+  var dispAttempts = state.attempts.length, dispBest = best;
+  if(!state.attempts.length && state.serverAttempts && state.serverAttempts.count){
+    dispAttempts = state.serverAttempts.count;
+    dispBest = state.serverAttempts.bestPct || 0;
+  }
+  var knownDisp = Math.max(Object.keys(state.flashKnown).length, state.serverFlashKnown || 0);
   var ecoHtml = ["people","process","business"].map(function(e){
     var s = ecoAgg[e];
+    if(!s && state.serverAttempts && state.serverAttempts.eco && state.serverAttempts.eco[e]){
+      var se = state.serverAttempts.eco[e];
+      s = { c: se.correct, t: se.total };
+    }
     return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:.92rem"><strong>'+ECO_LABELS[e]+'</strong><span class="mono">'+(s ? s.c+"/"+s.t+" · "+pct(s.c,s.t)+"%" : "No attempts yet")+'</span></div><div class="bar"><i style="width:'+(s?pct(s.c,s.t):0)+'%"></i></div></div>';
   }).join("");
   var modHtml = MODULES.map(function(m){
@@ -1720,14 +1945,14 @@ function renderDash(){
       '<div class="dash-card"><h3>'+icon("graduation-cap")+'Welcome back, '+esc(givenName(p.name))+'</h3><div class="big">'+pct(doneCount,total)+'%</div><p>'+doneCount+' of '+total+' lessons completed across the 16 modules.</p><div class="bar"><i style="width:'+pct(doneCount,total)+'%"></i></div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small plain" data-dash-profile>'+icon("user-round")+'Profile</button><button class="btn small plain" data-dash-settings>'+icon("settings")+'Settings</button></div></div>' +
       '<div class="dash-card"><h3>'+icon("calendar-clock")+'Exam countdown</h3>' + (p.examDate ? '<div class="big" style="font-size:1.55rem;padding:6px 0">'+countdown+'</div><p>Target: '+formatDate(p.examDate)+'</p>' : '<p style="margin-bottom:10px">No target date set yet — a date makes the plan real.</p>') +
         '<div style="display:flex;gap:8px;margin-top:8px"><input type="date" id="dashDate" value="'+(p.examDate||"")+'" style="flex:1;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit" aria-label="Target exam date" /><button class="btn small" id="dashDateBtn">Set</button></div></div>' +
-      '<div class="dash-card"><h3>'+icon("chart-column")+'Practice performance</h3><div class="big">'+state.attempts.length+'</div><p>Attempts taken · best score '+(state.attempts.length ? best+"%" : "—")+' · '+Object.keys(state.flashKnown).length+' flashcards marked “know it”.</p></div>' +
+      '<div class="dash-card"><h3>'+icon("chart-column")+'Practice performance</h3><div class="big">'+dispAttempts+'</div><p>Attempts taken · best score '+(dispAttempts ? dispBest+"%" : "—")+' · '+knownDisp+' flashcards marked “know it”.</p></div>' +
       '<div class="dash-card dash-wide"><h3>'+icon("target")+'Accuracy by ECO domain</h3><div style="margin-top:12px">'+ecoHtml+'</div></div>' +
       '<div class="dash-card dash-wide"><h3>'+icon("list-checks")+'Course progress by module</h3><div style="margin-top:12px">'+modHtml+'</div></div>' +
       '<div class="dash-card dash-wide"><h3>'+icon("history")+'Attempt history</h3>' +
         (state.attempts.length ? state.attempts.map(function(a){
           var s = pct(a.score, a.total);
           return '<div class="attempt-row"><strong>'+esc(a.label)+'</strong><span class="pill '+(s>=75?"pass":s>=55?"":"fail")+'">'+a.score+'/'+a.total+' · '+s+'%</span><span class="when">'+a.when.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></div>';
-        }).join("") : '<p style="margin-top:8px">No attempts yet — your checkpoints, drills, and mock exams will appear here. <a href="#" data-goto-link="sim">Open the simulator →</a></p>') +
+        }).join("") : (state.serverAttempts && state.serverAttempts.count ? '<p style="margin-top:8px">'+state.serverAttempts.count+' finished attempt'+(state.serverAttempts.count===1?"":"s")+' synced to your account from your other devices — attempts you finish on this device will be listed here too. <a href="#" data-goto-link="sim">Open the simulator →</a></p>' : '<p style="margin-top:8px">No attempts yet — your checkpoints, drills, and mock exams will appear here. <a href="#" data-goto-link="sim">Open the simulator →</a></p>')) +
       '</div>' +
     '</div>';
   var dpBtn = body.querySelector("[data-dash-profile]"); if(dpBtn) dpBtn.addEventListener("click", function(){ showView("profile"); });
@@ -1735,7 +1960,9 @@ function renderDash(){
   document.getElementById("dashDateBtn").addEventListener("click", function(){
     var v = document.getElementById("dashDate").value;
     state.profile.examDate = v || null;
+    if(state.savedProfile === state.profile || !state.savedProfile) state.savedProfile = state.profile;
     saveState();
+    if(state.server) apiSend("PATCH", "/me", { exam_date: v || null }).catch(function(){});
     renderDash();
   });
   var gl = body.querySelector("[data-goto-link]");
@@ -1754,6 +1981,7 @@ function renderProfile(){
   var doneCount = Object.keys(state.completed).length;
   var total = flatLessons.length;
   var best = state.attempts.reduce(function(b,a){ return Math.max(b, pct(a.score, a.total)); }, 0);
+  var knownDispP = Math.max(Object.keys(state.flashKnown).length, state.serverFlashKnown || 0);
   var countdownText = "No target date set";
   if(p.examDate){
     var days = Math.ceil((new Date(p.examDate+"T00:00:00") - new Date(new Date().toDateString())) / 86400000);
@@ -1766,7 +1994,7 @@ function renderProfile(){
         '<div class="meta-item"><span>Target exam date</span><strong>'+(p.examDate ? esc(countdownText) : "Not set — add it in Settings")+'</strong></div>' +
         '<div class="meta-item"><span>Course progress</span><strong>'+doneCount+' of '+total+' lessons · '+pct(doneCount,total)+'%</strong></div>' +
         '<div class="meta-item"><span>Practice attempts</span><strong>'+state.attempts.length+' taken'+(state.attempts.length ? ' · best score '+best+'%' : '')+'</strong></div>' +
-        '<div class="meta-item"><span>Flashcards</span><strong>'+Object.keys(state.flashKnown).length+' marked “know it”</strong></div>' +
+        '<div class="meta-item"><span>Flashcards</span><strong>'+knownDispP+' marked “know it”</strong></div>' +
       '</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="btn" id="profileEditBtn">'+icon("settings")+'Edit in Settings</button><button class="btn plain" data-goto="dash">'+icon("layout-dashboard")+'Go to dashboard</button></div>' +
     '</div>';
@@ -1786,12 +2014,29 @@ function renderSettings(){
   var nm = document.getElementById("setName"); if(nm && document.activeElement !== nm) nm.value = p.name;
   var em = document.getElementById("setEmail"); if(em && document.activeElement !== em) em.value = p.email;
   var dt = document.getElementById("setDate"); if(dt && document.activeElement !== dt) dt.value = p.examDate || "";
+  var emailNote = document.getElementById("settingsEmailNote");
+  if(emailNote) emailNote.textContent = state.server
+    ? "Your name and exam date sync to your server account. Your sign-in email lives on the server and can't be changed here yet — editing it below only changes how it appears on this device."
+    : "Changing your email changes the address you sign in with on this device. If you change it, you'll be asked to set a new password below, since your current password was created for the previous email.";
+  var studyText = document.getElementById("settingsStudyText");
+  if(studyText) studyText.textContent = state.server
+    ? "Your lessons, attempts, and flashcards sync to your PMP Prep server account, so they follow you across devices — signing in on a new device pulls them down. A copy is also kept in this browser so the app keeps working offline. To leave this device, use Sign out from your profile menu in the header."
+    : "Your lessons, attempts, and flashcards are saved in this browser on this device, so they survive a refresh — they don't sync across devices yet. To leave this device, use Sign out from your profile menu in the header; your account and progress stay saved here for your next sign-in.";
   var curField = document.getElementById("currentPassField");
   var passSub = document.getElementById("settingsPassSub");
-  if(p.passHash){
+  var passForm = document.getElementById("settingsPassForm");
+  if(state.server){
+    /* Server accounts change passwords through email reset, and email
+       sending is not connected yet — hide the device password form
+       rather than let it pretend to change the server password. */
+    if(passForm) passForm.style.display = "none";
+    if(passSub) passSub.textContent = "This is a server account, so your password lives on the server. Password changes go through email reset, and email sending isn't connected yet — your current password stays as it is until then.";
+  } else if(p.passHash){
+    if(passForm) passForm.style.display = "";
     if(curField) curField.style.display = "";
     if(passSub) passSub.textContent = "Change the password you use to sign in on this device. Only a salted hash is stored in this browser — never the password itself.";
   } else {
+    if(passForm) passForm.style.display = "";
     if(curField) curField.style.display = "none";
     if(passSub) passSub.textContent = "This account was created before passwords were checked, so it has no password yet. Set one now — you'll use it next time you sign in on this device. Only a salted hash is stored in this browser.";
   }
@@ -1868,6 +2113,7 @@ if(settingsInfoForm){
     if(name.length < 2){ err.textContent = "Please enter your name (at least 2 characters)."; err.style.display = "block"; return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent = "Please enter a valid email address."; err.style.display = "block"; return; }
     var emailChanged = email.toLowerCase() !== state.profile.email.toLowerCase();
+    var prevEmail = state.profile.email;
     state.profile.name = name;
     state.profile.email = email;
     state.profile.examDate = date || null;
@@ -1880,10 +2126,11 @@ if(settingsInfoForm){
     }
     state.savedProfile = state.profile;
     saveState();
+    if(state.server) apiSend("PATCH", "/me", { name:name, exam_date: date || null }).catch(function(){});
     applyAuthChrome();
     restoreProfileUI();
     renderSettings();
-    ok.textContent = emailChanged ? "Your information has been saved. Your sign-in email is now " + email + " — please set a new password in the Password section below before you next sign in." : "Your information has been saved.";
+    ok.textContent = (emailChanged && state.server) ? "Your information has been saved, and your name and exam date have synced to your account. Your sign-in email on the server is still " + prevEmail + " — keep using it to sign in, as email changes for server accounts aren't available yet." : emailChanged ? "Your information has been saved. Your sign-in email is now " + email + " — please set a new password in the Password section below before you next sign in." : "Your information has been saved.";
     ok.classList.add("show");
     refreshIcons();
   });
@@ -1900,7 +2147,7 @@ if(settingsPassForm){
     var ok = document.getElementById("settingsPassSuccess");
     err.style.display = "none"; ok.classList.remove("show");
     function fail(msg){ err.textContent = msg; err.style.display = "block"; }
-    if(nw.length < 6) return fail("Please choose a new password of at least 6 characters.");
+    if(nw.length < 8) return fail("Please choose a new password of at least 8 characters.");
     if(nw !== cf) return fail("The new password and its confirmation don't match. Please re-enter them.");
     var prof = state.profile;
     function applyNew(){
@@ -1932,6 +2179,7 @@ if(settingsPassForm){
 /* Restore the tab the learner was on before a refresh (progress, lesson
    and library sub-tab are already restored from the saved state above). */
 if(state.view && state.view !== "home") showView(state.view);
+initServerSession();
 refreshIcons();
 </script>
 </body>
