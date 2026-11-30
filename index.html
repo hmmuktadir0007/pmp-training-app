@@ -358,6 +358,30 @@
   .dash-card h3{display:flex;align-items:center;gap:8px}
   .dash-card h3 svg{width:17px;height:17px;color:var(--primary)}
 
+  /* ---------- mobile: collapsible menus ----------
+     On small screens the main nav collapses behind a menu button, and the
+     course module list collapses behind a contents bar, so the lesson /
+     page content is visible without scrolling past long menus first. */
+  .menu-toggle{display:none}
+  .course-nav-toggle{display:none}
+  @media (max-width:760px){
+    .menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;min-height:2.6rem;border:1px solid var(--border);background:var(--card);border-radius:var(--radius);color:var(--foreground);box-shadow:var(--shadow)}
+    .menu-toggle svg{width:20px;height:20px}
+    .tabs{display:none}
+    .nav.nav-open .tabs{display:flex;flex-basis:100%;flex-direction:column;align-items:stretch;gap:2px;margin-top:6px;padding:6px}
+    .nav.nav-open .tab{justify-content:flex-start;padding:11px 13px;font-size:.95rem}
+  }
+  @media (max-width:900px){
+    .course-nav-toggle{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 15px;font-weight:600;font-size:.95rem;color:var(--ink);box-shadow:var(--shadow)}
+    .course-nav-toggle svg{width:18px;height:18px}
+    .course-nav-toggle .cnt-label{flex:1;line-height:1.35}
+    .course-nav-toggle .cnt-count{font-size:.78rem;color:var(--ink2);font-weight:500;white-space:nowrap}
+    .course-nav-toggle .cnt-chev{display:inline-flex;transition:transform .2s ease}
+    .course-layout.nav-open .course-nav-toggle .cnt-chev{transform:rotate(180deg)}
+    .course-side{display:none}
+    .course-layout.nav-open .course-side{display:block;max-height:62vh;overflow:auto}
+  }
+
 </style>
 </head>
 <body>
@@ -367,7 +391,8 @@
       <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="PMP Prep logo"><rect width="40" height="40" rx="11" fill="none"/><path d="M14 30V10h7.4c4 0 7 2.6 7 6.3 0 3.6-2.8 6-6.6 6h-4.6" stroke="#FFF9EC" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="27" r="3" fill="#E89A6B"/></svg></span>
       <span class="logo-type"><span class="wordmark">PMP <em>Prep</em></span><span class="sub">Course · Exam Simulator</span></span>
     </a>
-    <nav class="tabs" role="tablist" aria-label="Main">
+    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainTabs" aria-label="Open menu"><i data-lucide="menu"></i></button>
+    <nav class="tabs" id="mainTabs" role="tablist" aria-label="Main">
       <button class="tab" role="tab" data-view="home" aria-selected="true"><i data-lucide="house"></i>Home</button>
       <button class="tab" role="tab" data-view="course" aria-selected="false"><i data-lucide="book-open"></i>Course</button>
       <button class="tab" role="tab" data-view="sim" aria-selected="false"><i data-lucide="clipboard-check"></i>Exam Simulator</button>
@@ -454,6 +479,7 @@
   <!-- ================= COURSE ================= -->
   <section class="view" id="view-course">
     <div class="course-layout">
+      <button class="course-nav-toggle" id="courseNavToggle" aria-expanded="false" aria-controls="courseSide"><i data-lucide="list"></i><span class="cnt-label" id="courseNavLabel">Course contents</span><span class="cnt-count" id="courseNavCount"></span><span class="cnt-chev" aria-hidden="true"><i data-lucide="chevron-down"></i></span></button>
       <aside class="course-side" id="courseSide" aria-label="Course modules"></aside>
       <article class="reader" id="reader"></article>
     </div>
@@ -540,7 +566,9 @@ var state = {
   flashKnown: {},              // index -> true
   flashIdx: 0,                 // current flashcard position
   currentLesson: null,
-  openModule: null
+  openModule: null,
+  view: "home",                // active tab — restored on refresh
+  libTab: "artifacts"          // active library sub-tab — restored on refresh
 };
 var flatLessons = [];
 MODULES.forEach(function(m){ m.lessons.forEach(function(l){ flatLessons.push({ mod:m, lesson:l }); }); });
@@ -570,7 +598,9 @@ function saveState(){
       flashKnown: state.flashKnown,
       flashIdx: fi,
       currentLesson: state.currentLesson,
-      openModule: state.openModule
+      openModule: state.openModule,
+      view: state.view,
+      libTab: state.libTab
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   }catch(e){ /* storage full or unavailable (e.g. private mode) — keep working in memory */ }
@@ -594,6 +624,8 @@ function loadState(){
     if(typeof data.flashIdx === "number" && isFinite(data.flashIdx)) state.flashIdx = data.flashIdx;
     if(data.currentLesson && lessonIndex[data.currentLesson] !== undefined) state.currentLesson = data.currentLesson;
     if(data.openModule && modById[data.openModule]) state.openModule = data.openModule;
+    if(typeof data.view === "string" && ["home","course","sim","library","dash"].indexOf(data.view) >= 0) state.view = data.view;
+    if(typeof data.libTab === "string" && ["artifacts","glossary","acronyms","formulas","flashcards"].indexOf(data.libTab) >= 0) state.libTab = data.libTab;
   }catch(e){ /* corrupted or unavailable storage — start fresh */ }
 }
 function restoreProfileUI(){
@@ -652,7 +684,31 @@ function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floo
 function pct(n,d){ return d? Math.round(100*n/d) : 0; }
 
 /* ---------------- navigation ---------------- */
+/* Mobile main menu: the tab bar collapses behind this button on small
+   screens; choosing a tab (showView) closes it again. */
+var navWrap = document.querySelector(".nav");
+var menuToggle = document.getElementById("menuToggle");
+function closeMainMenu(){
+  if(navWrap) navWrap.classList.remove("nav-open");
+  if(menuToggle){
+    menuToggle.setAttribute("aria-expanded","false");
+    menuToggle.setAttribute("aria-label","Open menu");
+    menuToggle.innerHTML = icon("menu");
+  }
+}
+if(menuToggle){
+  menuToggle.addEventListener("click", function(){
+    var open = navWrap.classList.toggle("nav-open");
+    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuToggle.innerHTML = icon(open ? "x" : "menu");
+    refreshIcons();
+  });
+}
 function showView(name){
+  state.view = name;
+  saveState();
+  closeMainMenu();
   document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
   document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.dataset.view===name ? "true":"false"); });
   window.scrollTo({top:0});
@@ -730,6 +786,20 @@ function formatDate(iso){
 }
 
 /* ---------------- course ---------------- */
+/* Mobile course contents: on small screens the module list is hidden
+   behind this toggle bar (CSS) so the lesson itself is on screen at
+   once; picking a lesson closes the panel again. */
+var courseLayoutEl = document.querySelector(".course-layout");
+var courseNavToggle = document.getElementById("courseNavToggle");
+function setCourseNav(open){
+  courseLayoutEl.classList.toggle("nav-open", open);
+  courseNavToggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
+if(courseNavToggle){
+  courseNavToggle.addEventListener("click", function(){
+    setCourseNav(!courseLayoutEl.classList.contains("nav-open"));
+  });
+}
 function renderCourseSide(){
   var html = "";
   MODULES.forEach(function(m){
@@ -744,6 +814,13 @@ function renderCourseSide(){
       '</div></div>';
   });
   document.getElementById("courseSide").innerHTML = html;
+  var cntLabel = document.getElementById("courseNavLabel");
+  if(cntLabel){
+    var curMod = modById[state.openModule];
+    var doneAll = flatLessons.filter(function(fl){ return state.completed[fl.lesson.id]; }).length;
+    cntLabel.textContent = curMod ? "Module " + curMod.number + " · " + curMod.title : "Course contents";
+    document.getElementById("courseNavCount").textContent = doneAll + "/" + flatLessons.length + " done";
+  }
 }
 function openModuleInCourse(modId, firstLesson){
   state.openModule = modId;
@@ -791,9 +868,9 @@ document.getElementById("courseSide").addEventListener("click", function(e){
   var t = e.target.closest("[data-toggle-mod]");
   if(t){ state.openModule = state.openModule===t.dataset.toggleMod ? null : t.dataset.toggleMod; saveState(); renderCourseSide(); return; }
   var lk = e.target.closest("[data-lesson]");
-  if(lk){ selectLesson(lk.dataset.lesson); return; }
+  if(lk){ var panelWasOpen = courseLayoutEl.classList.contains("nav-open"); selectLesson(lk.dataset.lesson); setCourseNav(false); if(panelWasOpen) window.scrollTo({top:0}); return; }
   var cp = e.target.closest("[data-checkpoint]");
-  if(cp){ startQuiz({ mode:"checkpoint", moduleId: cp.dataset.checkpoint }); }
+  if(cp){ setCourseNav(false); startQuiz({ mode:"checkpoint", moduleId: cp.dataset.checkpoint }); }
 });
 document.getElementById("reader").addEventListener("click", function(e){
   var n = e.target.closest("[data-nav-lesson]");
@@ -966,12 +1043,15 @@ function finishQuiz(completed, aborted){
 }
 
 /* ---------------- library ---------------- */
-var libTab = "artifacts", flashIdx = (typeof state.flashIdx === "number" ? state.flashIdx : 0), flashFlipped = false;
+var libTab = (state.libTab && ["artifacts","glossary","acronyms","formulas","flashcards"].indexOf(state.libTab) >= 0) ? state.libTab : "artifacts", flashIdx = (typeof state.flashIdx === "number" ? state.flashIdx : 0), flashFlipped = false;
 if(flashIdx < 0 || flashIdx >= D.FLASHCARDS.length) flashIdx = 0;
 state.flashIdx = flashIdx;
 document.querySelectorAll(".lib-tab").forEach(function(t){
+  t.setAttribute("aria-selected", t.dataset.lib===libTab ? "true" : "false");
   t.addEventListener("click", function(){
     libTab = t.dataset.lib;
+    state.libTab = libTab;
+    saveState();
     document.querySelectorAll(".lib-tab").forEach(function(x){ x.setAttribute("aria-selected", x===t?"true":"false"); });
     renderLib();
   });
@@ -1112,6 +1192,9 @@ function renderDash(){
   var gl = body.querySelector("[data-goto-link]");
   if(gl) gl.addEventListener("click", function(e){ e.preventDefault(); showView("sim"); });
 }
+/* Restore the tab the learner was on before a refresh (progress, lesson
+   and library sub-tab are already restored from the saved state above). */
+if(state.view && state.view !== "home") showView(state.view);
 refreshIcons();
 </script>
 </body>
