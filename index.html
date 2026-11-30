@@ -860,6 +860,19 @@ function loadState(){
   }catch(e){ /* corrupted or unavailable storage — start fresh */ }
 }
 function initialsOf(name){ return String(name || "?").split(/\s+/).map(function(w){ return w[0]; }).slice(0,2).join("").toUpperCase(); }
+function givenName(name){
+  var raw = String(name || "").trim();
+  if(!raw) return "";
+  var honorifics = {"md":1,"mohd":1,"mr":1,"mrs":1,"ms":1,"miss":1,"dr":1,"prof":1,"professor":1,"sir":1,"madam":1,"engr":1,"adv":1};
+  var parts = raw.split(/\s+/).filter(Boolean);
+  /* Handle an honorific glued to the given name, e.g. "Md.Muktadir". */
+  if(parts.length && parts[0].indexOf(".") > 0){
+    var sub = parts[0].split(".").filter(Boolean);
+    if(sub.length > 1 && honorifics[sub[0].toLowerCase()]) parts = sub.concat(parts.slice(1));
+  }
+  while(parts.length > 1 && honorifics[parts[0].replace(/\.$/, "").toLowerCase()]) parts.shift();
+  return parts[0] ? parts[0].replace(/\.$/, "") : raw;
+}
 function setAvatarContent(el, prof){
   if(!el) return;
   el.innerHTML = "";
@@ -925,7 +938,7 @@ function applyAuthChrome(){
   var bandGuest = document.getElementById("bandGuest");
   var bandSaved = document.getElementById("bandSaved");
   if(p){
-    var first = p.name.split(" ")[0];
+    var first = givenName(p.name);
     if(navSignup) navSignup.classList.add("hidden");
     if(navSignin) navSignin.classList.add("hidden");
     if(navSignOut) navSignOut.classList.add("hidden");
@@ -963,7 +976,7 @@ function applyAuthChrome(){
     if(wb) wb.style.display = "none";
     if(bandCard) bandCard.classList.remove("hidden");
     if(saved){
-      var sfirst = saved.name.split(" ")[0];
+      var sfirst = givenName(saved.name);
       if(heroBtn){
         heroBtn.removeAttribute("data-goto");
         heroBtn.removeAttribute("data-scrollto");
@@ -1041,7 +1054,7 @@ function restoreProfileUI(){
   var wb = document.getElementById("welcomeBox");
   if(wb){
     wb.style.display = "block";
-    document.getElementById("welcomeTitle").textContent = "Welcome back, " + p.name.split(" ")[0] + " — your progress is restored.";
+    document.getElementById("welcomeTitle").textContent = "Welcome back, " + givenName(p.name) + " — your progress is restored.";
     document.getElementById("welcomeText").textContent = "Signed in as " + p.email + "." + (p.examDate ? " Your exam countdown is set for " + formatDate(p.examDate) + " — it is live on your dashboard." : " Add a target exam date any time from your dashboard to start the countdown.") + " Your lessons, attempts and flashcards are saved in this browser, so they survive a refresh on this device.";
   }
   var chip = document.getElementById("profileChip");
@@ -1237,7 +1250,7 @@ document.getElementById("signupForm").addEventListener("submit", function(e){
     state.savedProfile = state.profile;
     saveState();
     var wb = document.getElementById("welcomeBox");
-    document.getElementById("welcomeTitle").textContent = "Welcome, " + name.split(" ")[0] + " — your account is ready.";
+    document.getElementById("welcomeTitle").textContent = "Welcome, " + givenName(name) + " — your account is ready.";
     document.getElementById("welcomeText").textContent = "Signed in as " + email + "." + (date ? " Your exam countdown is set for " + formatDate(date) + " — it is live on your dashboard." : " Add a target exam date any time from your dashboard to start the countdown.") + " Lessons you complete and every quiz or mock you take will now be tracked on your dashboard — saved in this browser, so your progress survives a refresh on this device.";
     syncLoggedInChrome();
     showView("dash");
@@ -1545,7 +1558,7 @@ function finishQuiz(completed, aborted){
   var weak = Object.keys(ecoStat).filter(function(e){ return pct(ecoStat[e].c, ecoStat[e].t) < 70; });
   shell.innerHTML =
     '<div class="results"><div class="mono" style="font-size:.78rem;color:var(--ink2);letter-spacing:.05em">'+esc(quiz.label)+' — Results</div>' +
-    '<div style="display:flex;gap:22px;align-items:baseline;flex-wrap:wrap;margin:10px 0 4px"><span class="score-big">'+score+'%</span><span style="color:var(--ink2)">'+correct+' of '+quiz.qs.length+' correct'+(state.profile ? ' · saved to '+esc(state.profile.name.split(" ")[0])+'’s dashboard' : state.savedProfile ? ' · sign in to see attempts like this on your dashboard' : ' · create a free account to track attempts like this on a dashboard')+'</span></div>' +
+    '<div style="display:flex;gap:22px;align-items:baseline;flex-wrap:wrap;margin:10px 0 4px"><span class="score-big">'+score+'%</span><span style="color:var(--ink2)">'+correct+' of '+quiz.qs.length+' correct'+(state.profile ? ' · saved to '+esc(givenName(state.profile.name))+'’s dashboard' : state.savedProfile ? ' · sign in to see attempts like this on your dashboard' : ' · create a free account to track attempts like this on a dashboard')+'</span></div>' +
     '<p style="margin:0 0 20px;color:var(--ink2)">'+(score>=75 ? "Strong work — that is at or above the level most candidates aim for before booking the real exam. Keep the other domains warm with drills." : score>=55 ? "A solid base. The breakdown below shows exactly which domain to repair next — drills there will move this fastest." : "This is what practice is for. Revisit the lessons behind the missed questions below, then retake — scores climb quickly on the second pass.")+'</p>' +
     '<h3 style="margin:0 0 12px">Score by ECO domain</h3>'+ecoHtml +
     (weak.length ? '<p style="color:var(--ink2)">Focus next: <strong style="color:var(--ink)">'+weak.map(function(e){return ECO_LABELS[e];}).join(", ")+'</strong> — run a domain drill or revisit those modules in the course.</p>' : '<p style="color:var(--ink2)">No domain below 70% — well balanced.</p>') +
@@ -1665,8 +1678,8 @@ function renderDash(){
     body.innerHTML =
       '<div style="padding-top:34px;max-width:640px"><h2 class="sec">Your personal dashboard</h2>' +
       (saved
-        ? '<p class="sec-sub">Welcome back, '+esc(saved.name.split(" ")[0])+' — you are signed out. Sign in to see your study command center: lesson progress across all 16 modules, every quiz and mock attempt with scores, accuracy by ECO domain, flashcard mastery, and your exam countdown.</p>' +
-          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignin">'+icon("log-in")+'Sign in as '+esc(saved.name.split(" ")[0])+'</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Browse the course first</button></div>'
+        ? '<p class="sec-sub">Welcome back, '+esc(givenName(saved.name))+' — you are signed out. Sign in to see your study command center: lesson progress across all 16 modules, every quiz and mock attempt with scores, accuracy by ECO domain, flashcard mastery, and your exam countdown.</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignin">'+icon("log-in")+'Sign in as '+esc(givenName(saved.name))+'</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Browse the course first</button></div>'
         : '<p class="sec-sub">Create a free account and this page becomes your study command center: lesson progress across all 16 modules, every quiz and mock attempt with scores, accuracy by ECO domain, flashcard mastery, and a countdown to your exam date.</p>' +
           '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignup">'+icon("user-round-plus")+'Create free account</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Browse the course first</button></div>') +
       (!saved && (state.attempts.length || doneCount) ? '<p style="margin-top:18px;color:var(--ink2)">You have already studied as a guest in this browser — '+doneCount+' lesson'+(doneCount===1?"":"s")+' completed and '+state.attempts.length+' attempt'+(state.attempts.length===1?"":"s")+' taken. Create an account and they will show here under your name.</p>' : '') +
@@ -1704,7 +1717,7 @@ function renderDash(){
   }).join("");
   body.innerHTML =
     '<div class="dash-grid">' +
-      '<div class="dash-card"><h3>'+icon("graduation-cap")+'Welcome back, '+esc(p.name.split(" ")[0])+'</h3><div class="big">'+pct(doneCount,total)+'%</div><p>'+doneCount+' of '+total+' lessons completed across the 16 modules.</p><div class="bar"><i style="width:'+pct(doneCount,total)+'%"></i></div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small plain" data-dash-profile>'+icon("user-round")+'Profile</button><button class="btn small plain" data-dash-settings>'+icon("settings")+'Settings</button></div></div>' +
+      '<div class="dash-card"><h3>'+icon("graduation-cap")+'Welcome back, '+esc(givenName(p.name))+'</h3><div class="big">'+pct(doneCount,total)+'%</div><p>'+doneCount+' of '+total+' lessons completed across the 16 modules.</p><div class="bar"><i style="width:'+pct(doneCount,total)+'%"></i></div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small plain" data-dash-profile>'+icon("user-round")+'Profile</button><button class="btn small plain" data-dash-settings>'+icon("settings")+'Settings</button></div></div>' +
       '<div class="dash-card"><h3>'+icon("calendar-clock")+'Exam countdown</h3>' + (p.examDate ? '<div class="big" style="font-size:1.55rem;padding:6px 0">'+countdown+'</div><p>Target: '+formatDate(p.examDate)+'</p>' : '<p style="margin-bottom:10px">No target date set yet — a date makes the plan real.</p>') +
         '<div style="display:flex;gap:8px;margin-top:8px"><input type="date" id="dashDate" value="'+(p.examDate||"")+'" style="flex:1;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit" aria-label="Target exam date" /><button class="btn small" id="dashDateBtn">Set</button></div></div>' +
       '<div class="dash-card"><h3>'+icon("chart-column")+'Practice performance</h3><div class="big">'+state.attempts.length+'</div><p>Attempts taken · best score '+(state.attempts.length ? best+"%" : "—")+' · '+Object.keys(state.flashKnown).length+' flashcards marked “know it”.</p></div>' +
