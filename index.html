@@ -91,7 +91,7 @@
   .tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--muted);border-radius:calc(var(--radius) + 2px);padding:4px}
   .tab{border:none;background:transparent;color:var(--muted-foreground);border-radius:var(--radius);padding:7px 13px;font-weight:500;font-size:.9rem;display:inline-flex;align-items:center;gap:7px;transition:background .15s ease,color .15s ease,box-shadow .15s ease;min-height:2.25rem}
   .tab:hover{color:var(--foreground)}
-  .tab[aria-selected="true"]{background:var(--card);color:var(--foreground);box-shadow:0 1px 2px rgba(30,77,54,.12);font-weight:600}
+  .tab[aria-selected="true"]{background:var(--card);color:var(--foreground);box-shadow:0 1px 2px rgba(30,77,54,.12)}
   .tab svg{width:16px;height:16px;flex:none}
   .profile-chip{display:none;align-items:center;gap:9px;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:4px 12px 4px 4px;font-weight:600;font-size:.92rem;color:var(--foreground);cursor:pointer;font-family:inherit;text-align:left}
   .profile-chip:hover{background:var(--secondary)}
@@ -299,7 +299,7 @@
   @media (max-width:900px){ .course-side{position:static;max-height:none} }
   .lesson-link{display:flex;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:12px;padding:9px 11px;color:var(--ink);font-size:.93rem;align-items:flex-start;line-height:1.45}
   .lesson-link:hover{background:var(--surface2)}
-  .lesson-link[aria-current="true"]{background:var(--accent-soft);border-color:transparent;font-weight:600}
+  .lesson-link[aria-current="true"]{background:var(--accent-soft);border-color:transparent}
   .lesson-link .ref{display:inline-flex;align-items:center;gap:4px;font-family:"DM Sans",sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums;color:var(--clay);background:var(--clay-soft);border-radius:7px;padding:2.5px 7px 2.5px 5px;flex:none;margin-top:1px;white-space:nowrap}
   .lesson-link .ref svg{width:11px;height:11px}
   .lesson-link .tick{margin-left:auto;flex:none;color:var(--accent);font-weight:800;font-size:.82rem}
@@ -488,6 +488,55 @@
     .course-side{display:none}
     .course-layout.nav-open .course-side{display:block;max-height:62vh;overflow:auto}
   }
+
+  /* ---------- subtle motion — Warm Study Studio ----------
+     Quiet, fast feedback only, and text never moves. Transform
+     animation on a text block forces GPU-layer rasterisation, which
+     reads as shaking/shimmer while it runs and snaps at the end — and
+     any entrance animation on a surface that re-renders per selection
+     (views, the course sidebar, library panels) replays on every tap.
+     So: those surfaces switch instantly, bounded cards crossfade with
+     opacity only, menus fade in place, and transforms survive only on
+     the flashcard (a single bounded card) and on fine-pointer hovers.
+     The prefers-reduced-motion rule at the top switches all of it off. */
+  @keyframes ws-fade{from{opacity:.3}to{opacity:1}}
+  @keyframes ws-flash-next{from{opacity:0;transform:translateX(7px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes ws-flash-prev{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes ws-flash-flip{from{opacity:.35;transform:perspective(900px) rotateY(7deg)}to{opacity:1;transform:perspective(900px) rotateY(0)}}
+
+  /* Quiz cards crossfade in place when the question changes — the
+     text itself never translates, so nothing wobbles. */
+  .qcard,.results{animation:ws-fade .15s ease-out}
+
+  /* Cards: a 2px lift + the existing warm lift shadow on hover,
+     fine pointers only, so touch never sees a stuck or moving card. */
+  .stat,.eco-card,.step,.mode-card,.lib-card,.formula,.dash-card,.profile-card,.settings-card,.auth-card{
+    transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+  @media (hover:hover) and (pointer:fine){
+    .stat:hover,.eco-card:hover,.step:hover,.mode-card:hover,.lib-card:hover,.formula:hover,.dash-card:hover,.profile-card:hover,.settings-card:hover,.auth-card:hover{
+      transform:translateY(-2px);box-shadow:var(--shadow-lift);border-color:var(--sage)}
+    .mod-card:hover{transform:translateY(-2px)}
+    .flashcard:hover{transform:translateY(-2px)}
+  }
+  .mod-card{transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+  .flashcard{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+  .flashcard.motion-next{animation:ws-flash-next .18s ease-out}
+  .flashcard.motion-prev{animation:ws-flash-prev .18s ease-out}
+  .flashcard.motion-flip{animation:ws-flash-flip .2s ease-out}
+
+  /* Menus open with a short opacity fade — no drop, no scale — so
+     their labels are pixel-still from the first frame. Press feedback
+     on tappable rows and buttons is a background tint only; scaling a
+     text row under the pointer made its label pulse on every tap, and
+     selected tabs / lesson rows keep a constant font weight so the
+     label's width and line breaks never change on selection. */
+  .profile-menu:not(.hidden){animation:ws-fade .13s ease-out}
+  .nav.nav-open .tabs{animation:ws-fade .13s ease-out}
+  .course-layout.nav-open .course-side{animation:ws-fade .13s ease-out}
+  .profile-chip .chip-chev{transition:transform .16s ease}
+  .profile-chip[aria-expanded="true"] .chip-chev{transform:rotate(180deg)}
+  .btn,.tab,.lib-tab,.profile-chip,.menu-toggle,.course-nav-toggle{transition:background .14s ease,color .14s ease,border-color .14s ease,box-shadow .14s ease}
+  .profile-menu-item,.lesson-link,.opt,.side-mod > button.mod-head{transition:background .14s ease,border-color .14s ease}
 
 </style>
 </head>
@@ -1395,7 +1444,7 @@ function showGlobalNotice(html){
   if(!n || !t) return;
   t.innerHTML = html;
   n.style.display = "flex";
-  if(window.scrollTo) window.scrollTo({top:0});
+  if(window.scrollTo) scrollTopNow();
   refreshIcons();
 }
 function hideGlobalNotice(){ var n = document.getElementById("globalNotice"); if(n) n.style.display = "none"; }
@@ -1661,6 +1710,19 @@ if(menuSettingsBtn) menuSettingsBtn.addEventListener("click", function(){ closeP
 var menuSignOutBtn = document.getElementById("menuSignOutBtn");
 if(menuSignOutBtn) menuSignOutBtn.addEventListener("click", function(){ closeProfileMenu(); doSignOut(); });
 
+/* Programmatic scroll resets must land instantly: the stylesheet sets
+   scroll-behavior:smooth for in-page anchor glides, and letting a view
+   or lesson change inherit it made the page glide while the new content
+   swapped in — the main "not smooth" wobble. Suspend it for the reset. */
+function scrollTopNow(){
+  var h = document.documentElement;
+  var prev = h.style.scrollBehavior;
+  h.style.scrollBehavior = "auto";
+  window.scrollTo(0, 0);
+  h.style.scrollBehavior = prev;
+}
+
+
 function showView(name){
   /* A signed-in learner has no business on the auth pages — send them
      to their dashboard instead, like a standard site does. */
@@ -1674,7 +1736,7 @@ function showView(name){
   closeProfileMenu();
   document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
   document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.dataset.view===name ? "true":"false"); });
-  window.scrollTo({top:0});
+  scrollTopNow();
   if(name==="home" && typeof renderHomeModules === "function") renderHomeModules();
   if(name==="dash") renderDash();
   if(name==="profile" && typeof renderProfile === "function") renderProfile();
@@ -2017,13 +2079,13 @@ document.getElementById("courseSide").addEventListener("click", function(e){
   var t = e.target.closest("[data-toggle-mod]");
   if(t){ state.openModule = state.openModule===t.dataset.toggleMod ? null : t.dataset.toggleMod; saveState(); renderCourseSide(); return; }
   var lk = e.target.closest("[data-lesson]");
-  if(lk){ var panelWasOpen = courseLayoutEl.classList.contains("nav-open"); selectLesson(lk.dataset.lesson); setCourseNav(false); if(panelWasOpen) window.scrollTo({top:0}); return; }
+  if(lk){ var panelWasOpen = courseLayoutEl.classList.contains("nav-open"); selectLesson(lk.dataset.lesson); setCourseNav(false); if(panelWasOpen) scrollTopNow(); return; }
   var cp = e.target.closest("[data-checkpoint]");
   if(cp){ setCourseNav(false); startQuiz({ mode:"checkpoint", moduleId: cp.dataset.checkpoint }); }
 });
 document.getElementById("reader").addEventListener("click", function(e){
   var n = e.target.closest("[data-nav-lesson]");
-  if(n){ selectLesson(n.dataset.navLesson); window.scrollTo({top:0}); return; }
+  if(n){ selectLesson(n.dataset.navLesson); scrollTopNow(); return; }
   var cp = e.target.closest("[data-checkpoint]");
   if(cp){ startQuiz({ mode:"checkpoint", moduleId: cp.dataset.checkpoint }); }
 });
@@ -2135,7 +2197,7 @@ function renderQuestion(){
   var quit = document.getElementById("quitQuiz");
   quit.addEventListener("click", function(){ finishQuiz(false, true); });
   var prev = document.getElementById("qPrev"); if(prev) prev.addEventListener("click", function(){ quiz.idx--; quiz.revealed = quiz.instant && quiz.answers[quiz.qs[quiz.idx].id]!==undefined && quiz._checked && quiz._checked[quiz.qs[quiz.idx].id]; renderQuestion(); });
-  var next = document.getElementById("qNext"); if(next) next.addEventListener("click", function(){ quiz.idx++; quiz.revealed = false; renderQuestion(); window.scrollTo({top:0}); });
+  var next = document.getElementById("qNext"); if(next) next.addEventListener("click", function(){ quiz.idx++; quiz.revealed = false; renderQuestion(); scrollTopNow(); });
   var fin = document.getElementById("qFinish"); if(fin) fin.addEventListener("click", function(){ finishQuiz(true); });
   var chk = document.getElementById("qCheck"); if(chk) chk.addEventListener("click", function(){
     quiz.revealed = true; quiz._checked = quiz._checked || {}; quiz._checked[q.id] = true; renderQuestion();
@@ -2148,7 +2210,7 @@ function finishQuiz(completed, aborted){
     quiz = null;
     shell.classList.add("hidden");
     document.getElementById("simHome").classList.remove("hidden");
-    window.scrollTo({top:0});
+    scrollTopNow();
     return;
   }
   var correct = 0, ecoStat = {};
@@ -2187,13 +2249,13 @@ function finishQuiz(completed, aborted){
     quiz = null;
     shell.classList.add("hidden");
     document.getElementById("simHome").classList.remove("hidden");
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 
 /* ---------------- library ---------------- */
-var libTab = (state.libTab && ["artifacts","glossary","acronyms","formulas","flashcards"].indexOf(state.libTab) >= 0) ? state.libTab : "artifacts", flashIdx = (typeof state.flashIdx === "number" ? state.flashIdx : 0), flashFlipped = false;
+var libTab = (state.libTab && ["artifacts","glossary","acronyms","formulas","flashcards"].indexOf(state.libTab) >= 0) ? state.libTab : "artifacts", flashIdx = (typeof state.flashIdx === "number" ? state.flashIdx : 0), flashFlipped = false, flashMotion = "";
 if(flashIdx < 0 || flashIdx >= D.FLASHCARDS.length) flashIdx = 0;
 state.flashIdx = flashIdx;
 document.querySelectorAll(".lib-tab").forEach(function(t){
@@ -2259,15 +2321,15 @@ function renderFlash(body){
   var knownCount = Object.keys(state.flashKnown).length;
   body.innerHTML =
     '<div class="flash-wrap"><p class="mono" style="font-size:.8rem;color:var(--ink2)">Card '+(flashIdx+1)+' of '+D.FLASHCARDS.length+' · '+knownCount+' marked “know it” · '+esc(card.tag||"")+'</p>' +
-    '<button class="flashcard" id="flashCard" aria-label="Flashcard — activate to flip"><span class="side-label">'+(flashFlipped?"Definition":"Term — tap to flip")+'</span>' +
+    '<button class="flashcard'+(flashMotion ? " "+flashMotion : "")+'" id="flashCard" aria-label="Flashcard — activate to flip"><span class="side-label">'+(flashFlipped?"Definition":"Term — tap to flip")+'</span>' +
     (flashFlipped ? '<span class="back">'+esc(card.back)+'</span>' : '<span class="front">'+esc(card.front)+'</span>') + '</button>' +
     '<div class="flash-nav"><button class="btn plain small" id="flashPrev">'+icon("arrow-left")+'Prev</button>' +
     '<button class="btn '+(state.flashKnown[flashIdx]?"plain":"")+' small" id="flashKnown">'+(state.flashKnown[flashIdx]?icon("circle-check")+"Known":icon("check")+"Mark “know it”")+'</button>' +
     '<button class="btn plain small" id="flashShuffle">'+icon("shuffle")+'Shuffle deck</button>' +
     '<button class="btn small" id="flashNext">Next'+icon("arrow-right")+'</button></div></div>';
-  document.getElementById("flashCard").addEventListener("click", function(){ flashFlipped = !flashFlipped; renderFlash(); });
-  document.getElementById("flashPrev").addEventListener("click", function(){ flashIdx = (flashIdx-1+D.FLASHCARDS.length)%D.FLASHCARDS.length; flashFlipped=false; state.flashIdx = flashIdx; saveState(); renderFlash(); });
-  document.getElementById("flashNext").addEventListener("click", function(){ flashIdx = (flashIdx+1)%D.FLASHCARDS.length; flashFlipped=false; state.flashIdx = flashIdx; saveState(); renderFlash(); });
+  document.getElementById("flashCard").addEventListener("click", function(){ flashFlipped = !flashFlipped; flashMotion = "motion-flip"; renderFlash(); });
+  document.getElementById("flashPrev").addEventListener("click", function(){ flashIdx = (flashIdx-1+D.FLASHCARDS.length)%D.FLASHCARDS.length; flashFlipped=false; state.flashIdx = flashIdx; saveState(); flashMotion = "motion-prev"; renderFlash(); });
+  document.getElementById("flashNext").addEventListener("click", function(){ flashIdx = (flashIdx+1)%D.FLASHCARDS.length; flashFlipped=false; state.flashIdx = flashIdx; saveState(); flashMotion = "motion-next"; renderFlash(); });
   document.getElementById("flashKnown").addEventListener("click", function(){
     if(state.flashKnown[flashIdx]) delete state.flashKnown[flashIdx]; else state.flashKnown[flashIdx]=true;
     saveState();
@@ -2275,8 +2337,9 @@ function renderFlash(body){
     renderFlash();
   });
   document.getElementById("flashShuffle").addEventListener("click", function(){
-    flashIdx = Math.floor(Math.random()*D.FLASHCARDS.length); flashFlipped=false; state.flashIdx = flashIdx; saveState(); renderFlash();
+    flashIdx = Math.floor(Math.random()*D.FLASHCARDS.length); flashFlipped=false; state.flashIdx = flashIdx; saveState(); flashMotion = "motion-next"; renderFlash();
   });
+  flashMotion = "";
 }
 renderLib();
 
