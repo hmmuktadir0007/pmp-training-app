@@ -449,6 +449,18 @@
   .mode-card p{margin:0;color:var(--ink2);font-size:.95rem;line-height:1.6;flex:1}
   .mode-card label{font-family:"DM Sans",sans-serif!important;font-size:.74rem!important;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--clay)!important}
   .mode-card select{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px 11px;font:inherit;font-size:.94rem;width:100%}
+  .mock-catalogue{margin-top:40px}
+  .mock-catalogue h2{font-family:"Newsreader",Georgia,serif;font-size:1.6rem;font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:0 0 8px}
+  .mock-catalogue .cat-sub{color:var(--ink2);margin:0 0 6px;max-width:46em;line-height:1.65}
+  .cat-group{font-family:"DM Sans",sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--clay);margin:26px 0 12px}
+  .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:820px){ .cat-grid{grid-template-columns:1fr} }
+  .cat-card{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);padding:20px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow)}
+  .cat-card h3{margin:0;font-family:"Newsreader",Georgia,serif;font-size:1.15rem;font-weight:600;line-height:1.25}
+  .cat-card p{margin:0;color:var(--ink2);font-size:.9rem;line-height:1.55;flex:1}
+  .cat-meta{display:flex;flex-wrap:wrap;gap:6px}
+  .cat-chip{font-size:.78rem;font-weight:600;font-variant-numeric:tabular-nums;background:var(--bg);border:1px solid var(--line-soft);border-radius:8px;padding:4px 9px;color:var(--ink);white-space:nowrap}
+  .cat-card .btn{align-self:flex-start;margin-top:2px}
   .quiz-shell{max-width:780px;margin:36px auto 0}
   .quiz-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
   .quiz-top .timer{font-family:"DM Sans",sans-serif;font-variant-numeric:tabular-nums;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 15px}
@@ -937,7 +949,8 @@
           <button class="btn" id="startCheckpoint"><i data-lucide="play"></i>Start checkpoint</button>
         </div>
       </div>
-      <p style="color:var(--ink2);max-width:46em">The real PMP exam is 180 questions in 240 minutes, with two scheduled 10-minute breaks. These mocks scale that pace (about 1.33 minutes per question) so your timing practice transfers. All questions are original practice items written for this app — study aids keyed to the PMBOK® Guide structure, not PMI exam content.</p>
+      <div class="mock-catalogue" id="mockCatalogue"></div>
+      <p style="color:var(--ink2);max-width:46em;margin-top:34px">The real PMP exam is 180 questions in 240 minutes, with two scheduled 10-minute breaks. These mocks scale that pace (about 1.33 minutes per question) so your timing practice transfers. All questions are original practice items written for this app — study aids keyed to the PMBOK® Guide structure, not PMI exam content.</p>
     </div>
     <div class="quiz-shell hidden" id="quizShell"></div>
     </div>
@@ -2419,6 +2432,99 @@ document.getElementById("startCheckpoint").addEventListener("click", function(){
   startQuiz({ mode:"checkpoint", moduleId: cpSel.value });
 });
 
+/* ---------------- mock test catalogue ----------------
+   Named mock tests listed alongside the size picker above. Every
+   entry samples only from the real QUESTIONS bank: mixed mocks reuse
+   sampleMock() (true ECO 2026 proportions, shuffled per attempt, no
+   question repeated inside one mock), and domain mocks draw from
+   that domain's pool only. No size exceeds what the bank can supply
+   — the largest mixed mock is the whole 151-question bank, and each
+   domain mock is capped at that domain's full pool (People 34,
+   Process 89, Business Environment 28). Every run goes through
+   startQuiz() as a timed mock, so it is scored and recorded on the
+   dashboard exactly like the mocks above. */
+var MOCK_CATALOG = [
+  { name:"Warm-Up Sprint", size:10, focus:"eco", blurb:"A ten-question taster at real exam pace — a gentle first timed run, or an opener before a study session." },
+  { name:"Quick Check Mock", size:15, focus:"eco", blurb:"Fifteen ECO-weighted questions to check your footing before committing to a longer paper." },
+  { name:"Half-Hour Focus Mock", size:25, focus:"eco", blurb:"Twenty-five questions in about half an hour — a focused mid-length practice exam." },
+  { name:"Core Practice Mock", size:40, focus:"eco", blurb:"A substantial mixed paper covering all three domains in true exam proportions." },
+  { name:"Extended Practice Mock", size:50, focus:"eco", blurb:"Fifty questions for a deeper, more reliable read on where your score really sits." },
+  { name:"Deep Practice Mock", size:75, focus:"eco", blurb:"Seventy-five questions — half a real exam, at full exam pace and pressure." },
+  { name:"Marathon Mock", size:90, focus:"eco", blurb:"Ninety questions in one sitting: stamina training for the back half of exam day." },
+  { name:"Full Session Mock", size:120, focus:"eco", blurb:"One hundred and twenty questions — a long-form mixed paper, two hours at exam pace." },
+  { name:"Complete Bank Challenge", size:151, focus:"eco", blurb:"Every question in the bank in a single timed sitting — the ultimate coverage check before you book the real exam." },
+  { name:"People Sprint", size:10, focus:"people", blurb:"Ten People-domain questions: leading the team, managing conflict, engaging stakeholders." },
+  { name:"People Deep Dive", size:20, focus:"people", blurb:"Twenty People questions to firm up the domain that carries a third of the exam." },
+  { name:"People Mastery Mock", size:34, focus:"people", blurb:"The entire People pool — every People question in the bank, in one timed mock." },
+  { name:"Process Sprint", size:10, focus:"process", blurb:"Ten Process-domain questions: planning, delivery, measurement and change control." },
+  { name:"Process Deep Dive", size:25, focus:"process", blurb:"Twenty-five Process questions — the exam's largest domain gets a proper workout." },
+  { name:"Process Mastery Mock", size:50, focus:"process", blurb:"Fifty Process questions for deep repair work on the 41% domain." },
+  { name:"Business Environment Sprint", size:10, focus:"business", blurb:"Ten Business Environment questions: compliance, benefits realisation and organisational change." },
+  { name:"Business Environment Deep Dive", size:20, focus:"business", blurb:"Twenty Business Environment questions — the domain the 2026 ECO weighted up the most." },
+  { name:"Business Environment Mastery Mock", size:28, focus:"business", blurb:"The entire Business Environment pool — every question in the bank for this domain." }
+];
+function bankEcoCount(eco){ return QUESTIONS.filter(function(q){ return q.eco===eco; }).length; }
+/* The exact per-domain counts a mixed mock of size n deals, mirroring
+   sampleMock(): ECO quotas first, each capped at its domain's pool,
+   with any shortfall filled from domains that still have questions
+   left — so a catalogue card never promises a mix the bank cannot
+   deliver. */
+function mockMixCounts(n){
+  var counts = { people: Math.round(n*0.33), process: Math.round(n*0.41) };
+  counts.business = n - counts.people - counts.process;
+  ["people","process","business"].forEach(function(eco){ counts[eco] = Math.min(counts[eco], bankEcoCount(eco)); });
+  var dealt = counts.people + counts.process + counts.business;
+  ["people","process","business"].forEach(function(eco){
+    var add = Math.min(bankEcoCount(eco) - counts[eco], n - dealt);
+    if(add > 0){ counts[eco] += add; dealt += add; }
+  });
+  return counts;
+}
+function mockMinutes(n){ return Math.round(n * 240 / 180); }
+function sampleDomainMock(eco, n){
+  var pool = shuffle(QUESTIONS.filter(function(q){ return q.eco===eco; }));
+  return pool.slice(0, Math.min(n, pool.length));
+}
+function mockCardHTML(m){
+  var chips;
+  if(m.focus === "eco"){
+    var c = mockMixCounts(m.size);
+    chips = '<span class="cat-chip">' + m.size + ' questions</span>' +
+      '<span class="cat-chip">People ' + c.people + ' · Process ' + c.process + ' · Business Env. ' + c.business + '</span>' +
+      '<span class="cat-chip">' + mockMinutes(m.size) + ' min</span>';
+  } else {
+    chips = '<span class="cat-chip">' + m.size + ' questions</span>' +
+      '<span class="cat-chip">100% ' + ECO_LABELS[m.focus] + '</span>' +
+      '<span class="cat-chip">' + mockMinutes(m.size) + ' min</span>';
+  }
+  return '<div class="cat-card"><h3>' + esc(m.name) + '</h3><p>' + esc(m.blurb) + '</p>' +
+    '<div class="cat-meta">' + chips + '</div>' +
+    '<button class="btn small" type="button" data-mock="' + esc(m.name) + '">' + icon("play") + 'Start mock</button></div>';
+}
+function renderMockCatalog(){
+  var el = document.getElementById("mockCatalogue");
+  if(!el) return;
+  function group(title, focus){
+    var items = MOCK_CATALOG.filter(function(m){ return m.focus === focus; });
+    if(!items.length) return "";
+    return '<h3 class="cat-group">' + esc(title) + '</h3><div class="cat-grid">' + items.map(mockCardHTML).join("") + '</div>';
+  }
+  el.innerHTML = '<h2>Mock test catalogue</h2>' +
+    '<p class="cat-sub">' + MOCK_CATALOG.length + ' named mock tests, each sampled fresh from the same ' + QUESTIONS.length + '-question bank — shuffled on every attempt, with no question repeated inside a mock, and recorded on your dashboard like any other mock. Mixed mocks follow the ECO 2026 proportions (People 33% · Process 41% · Business Environment 26%); domain mocks draw only from that domain, up to the full pool the bank holds.</p>' +
+    group("Mixed mocks · ECO-weighted", "eco") +
+    group("People domain mocks", "people") +
+    group("Process domain mocks", "process") +
+    group("Business Environment domain mocks", "business");
+  el.querySelectorAll("[data-mock]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var m = MOCK_CATALOG.filter(function(x){ return x.name === b.dataset.mock; })[0];
+      if(m) startQuiz({ mode:"mock", size:m.size, ecoFocus:(m.focus === "eco" ? null : m.focus), name:m.name });
+    });
+  });
+  refreshIcons();
+}
+renderMockCatalog();
+
 var quiz = null, quizTimer = null;
 function sampleMock(n){
   var picks = [];
@@ -2441,8 +2547,10 @@ function startQuiz(cfg){
   if(!state.profile){ pendingView = "sim"; showView("signin"); return; }
   var qs, label, timed = false, seconds = 0, instant = true;
   if(cfg.mode === "mock"){
-    qs = sampleMock(cfg.size);
-    label = "Mock exam · " + qs.length + " questions";
+    /* A catalogue mock either samples the full bank in ECO proportions
+       or, for a domain mock, draws only from that domain's pool. */
+    qs = cfg.ecoFocus ? sampleDomainMock(cfg.ecoFocus, cfg.size) : sampleMock(cfg.size);
+    label = (cfg.name ? cfg.name + " · " : "Mock exam · ") + qs.length + " questions";
     timed = true; seconds = Math.round(qs.length * 240 * 60 / 180); instant = false; /* 180 questions in 240 minutes (ECO 2026) = 80 seconds per question */
   } else if(cfg.mode === "drill"){
     qs = shuffle(QUESTIONS.filter(function(q){ return q.eco===cfg.eco; })).slice(0, 10);
@@ -2850,6 +2958,7 @@ function renderSimPreview(){
       '<div class="pv-row"><span>Short mock</span><span class="pv-num">20 questions · 27 min</span></div>' +
       '<div class="pv-row"><span>Standard mock</span><span class="pv-num">30 questions · 40 min</span></div>' +
       '<div class="pv-row"><span>Long mock</span><span class="pv-num">60 questions · 80 min</span></div>' +
+      '<div class="pv-row"><span>Mock catalogue</span><span class="pv-num">' + MOCK_CATALOG.length + ' named mocks · ' + Math.min.apply(null, MOCK_CATALOG.map(function(m){ return m.size; })) + '–' + Math.max.apply(null, MOCK_CATALOG.map(function(m){ return m.size; })) + ' questions</span></div>' +
       '<div class="pv-row"><span>Question bank</span><span class="pv-num">' + QUESTIONS.length + ' questions</span></div>' +
       '</div></div>' +
     '<div class="mode-card"><span class="card-icon blue">' + icon("crosshair") + '</span><h3>Domain drill</h3>' +
