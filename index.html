@@ -532,6 +532,35 @@
   .pill{font-size:.76rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--surface2);color:var(--ink2)}
   .pill.pass{background:var(--accent-soft);color:var(--accent)} .pill.fail{background:var(--red-soft);color:var(--red)}
 
+  /* ---------- admin dashboard (admin accounts only) ---------- */
+  .tab[hidden],.profile-menu-item[hidden]{display:none!important}
+  .admin-shell{max-width:1020px;margin:0 auto;padding:36px 0 12px}
+  @media (max-width:640px){ .admin-shell{padding-top:26px} }
+  .admin-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .admin-head h1{font-family:"Newsreader",Georgia,serif;font-size:2rem;font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0}
+  .admin-sub{color:var(--ink2);margin:6px 0 0;line-height:1.6}
+  .admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  @media (max-width:820px){ .admin-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:520px){ .admin-grid{grid-template-columns:1fr} }
+  .admin-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media (max-width:760px){ .admin-cols{grid-template-columns:1fr} }
+  .admin-note{display:flex;gap:8px;align-items:flex-start;color:var(--ink2);font-size:.88rem;line-height:1.55;margin:14px 0 0}
+  .admin-note svg{width:15px;height:15px;margin-top:3px}
+  .admin-status{margin-top:22px}
+  .admin-status h2{margin:0 0 6px;font-size:1.12rem;font-weight:700}
+  .admin-status p{margin:0;color:var(--ink2);line-height:1.6}
+  .admin-empty{color:var(--ink2);margin:8px 0 2px;font-size:.94rem;line-height:1.6}
+  .admin-row{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--line-soft);padding:10px 0;font-size:.94rem;flex-wrap:wrap}
+  .admin-row:first-of-type{border-top:none}
+  .admin-row .cnt{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+  .admin-learner{display:flex;gap:8px 14px;align-items:baseline;border-top:1px solid var(--line-soft);padding:12px 0;font-size:.94rem;flex-wrap:wrap}
+  .admin-learner:first-of-type{border-top:none}
+  .admin-learner .who{min-width:0}
+  .admin-learner .who strong{display:block;line-height:1.3}
+  .admin-learner .who span{display:block;color:var(--ink2);font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}
+  .admin-learner .meta{margin-left:auto;color:var(--ink2);font-size:.86rem;font-variant-numeric:tabular-nums}
+  .admin-learner .when{color:var(--ink2);font-size:.84rem;font-variant-numeric:tabular-nums}
+
   footer{border-top:1px solid var(--line-soft);margin-top:72px;padding:30px 0 44px;color:var(--ink2);font-size:.88rem;line-height:1.65}
   footer strong{color:var(--ink)}
   .hidden{display:none!important}
@@ -709,6 +738,7 @@
       <button class="tab" role="tab" data-view="sim" aria-selected="false"><i data-lucide="clipboard-check"></i>Exam Simulator</button>
       <button class="tab" role="tab" data-view="library" aria-selected="false"><i data-lucide="library"></i>Library</button>
       <button class="tab" role="tab" data-view="dash" aria-selected="false"><i data-lucide="layout-dashboard"></i>My Dashboard</button>
+      <button class="tab" role="tab" data-view="admin" id="adminTab" aria-selected="false" hidden><i data-lucide="shield-check"></i>Admin</button>
     </nav>
     <div class="profile-menu-wrap" id="profileMenuWrap">
       <button class="profile-chip" id="profileChip" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu"><span class="avatar" id="chipAvatar">?</span><span id="chipName">Learner</span><i data-lucide="chevron-down" class="chip-chev"></i></button>
@@ -716,6 +746,7 @@
         <div class="profile-menu-head"><span class="avatar" id="menuAvatar">?</span><span class="who"><strong id="menuName">Learner</strong><span id="menuEmail"></span><span class="sync-line" id="menuSync"></span></span></div>
         <button class="profile-menu-item" role="menuitem" id="menuProfileBtn"><i data-lucide="user-round"></i>Profile</button>
         <button class="profile-menu-item" role="menuitem" id="menuSettingsBtn"><i data-lucide="settings"></i>Settings</button>
+        <button class="profile-menu-item" role="menuitem" id="menuAdminBtn" hidden><i data-lucide="shield-check"></i>Admin dashboard</button>
         <div class="profile-menu-divider" role="separator"></div>
         <button class="profile-menu-item" role="menuitem" id="menuSignOutBtn"><i data-lucide="log-out"></i>Sign out</button>
       </div>
@@ -886,6 +917,13 @@
     <div id="dashBody"></div>
   </section>
 
+  <!-- ================= ADMIN (admin accounts only) ================= -->
+  <section class="view" id="view-admin">
+    <div class="admin-shell">
+      <div id="adminBody"></div>
+    </div>
+  </section>
+
   <!-- ================= PROFILE ================= -->
   <section class="view" id="view-profile">
     <div class="profile-shell">
@@ -973,7 +1011,7 @@
           <div class="field"><label for="suPass">Password</label><input id="suPass" type="password" autocomplete="new-password" placeholder="At least 8 characters" /></div>
           <div class="field"><label for="suDate">Target exam date (optional)</label><input id="suDate" type="date" /></div>
           <button class="btn" type="submit" style="width:100%"><i data-lucide="user-round-plus"></i>Create my free account</button>
-          <p class="form-note">Free for all PMP aspirants. Your account is created on the PMP Prep server and your progress syncs across devices — sign in on your phone or desktop and pick up where you left off. The full course, simulator, and library are open without an account if you'd rather look around first.</p>
+          <p class="form-note">Free for all PMP aspirants. Your account is created on the PMP Prep server and your progress syncs across devices — sign in on your phone or desktop and pick up where you left off. The course, simulator, and library open as soon as your free account is created — the home page above stays public, so you can look around first.</p>
         </form>
         <p class="auth-alt">Already have an account? <button type="button" id="showSigninLink">Sign in</button></p>
       </div>
@@ -1045,6 +1083,15 @@ var state = {
   serverFlashKnown: 0,         // flashcards the server counts as known (identity stays local)
   voice: "aria"                // narrator voice for lesson audio: "aria" (female) or "helio" (male)
 };
+/* Content gating: Home is public, but the Course, Exam Simulator,
+   Library and Admin views need a signed-in account (Admin also needs
+   the admin role). When a signed-out visitor asks for a gated view,
+   showView parks the destination here and sends them to Sign in
+   instead; the first post-sign-in navigation to the dashboard then
+   lands them where they were headed. */
+var pendingView = null;
+var GATED_VIEWS = ["course", "sim", "library", "admin"];
+function isAdminAccount(){ return !!(state.profile && state.profile.role === "admin"); }
 var flatLessons = [];
 MODULES.forEach(function(m){ m.lessons.forEach(function(l){ flatLessons.push({ mod:m, lesson:l }); }); });
 var lessonIndex = {}; flatLessons.forEach(function(fl,i){ lessonIndex[fl.lesson.id]=i; });
@@ -1094,10 +1141,10 @@ function loadState(){
     var data = JSON.parse(raw);
     if(!data || data.version !== 1) return;
     if(data.profile && typeof data.profile === "object" && data.profile.name && data.profile.email){
-      state.profile = { name:String(data.profile.name), email:String(data.profile.email), examDate: data.profile.examDate || null, passHash: data.profile.passHash || null, server: data.profile.server === true, avatar: (typeof data.profile.avatar === "string" && data.profile.avatar.indexOf("data:image/") === 0) ? data.profile.avatar : null };
+      state.profile = { name:String(data.profile.name), email:String(data.profile.email), examDate: data.profile.examDate || null, passHash: data.profile.passHash || null, server: data.profile.server === true, role: data.profile.role === "admin" ? "admin" : "learner", avatar: (typeof data.profile.avatar === "string" && data.profile.avatar.indexOf("data:image/") === 0) ? data.profile.avatar : null };
     }
     if(data.savedProfile && typeof data.savedProfile === "object" && data.savedProfile.name && data.savedProfile.email){
-      state.savedProfile = { name:String(data.savedProfile.name), email:String(data.savedProfile.email), examDate: data.savedProfile.examDate || null, passHash: data.savedProfile.passHash || null, server: data.savedProfile.server === true, avatar: (typeof data.savedProfile.avatar === "string" && data.savedProfile.avatar.indexOf("data:image/") === 0) ? data.savedProfile.avatar : null };
+      state.savedProfile = { name:String(data.savedProfile.name), email:String(data.savedProfile.email), examDate: data.savedProfile.examDate || null, passHash: data.savedProfile.passHash || null, server: data.savedProfile.server === true, role: data.savedProfile.role === "admin" ? "admin" : "learner", avatar: (typeof data.savedProfile.avatar === "string" && data.savedProfile.avatar.indexOf("data:image/") === 0) ? data.savedProfile.avatar : null };
     }
     if(data.completed && typeof data.completed === "object" && !Array.isArray(data.completed)) state.completed = data.completed;
     if(Array.isArray(data.attempts)){
@@ -1113,7 +1160,7 @@ function loadState(){
     if(data.voice === "helio" || data.voice === "aria") state.voice = data.voice;
     if(data.serverAttempts && typeof data.serverAttempts === "object" && typeof data.serverAttempts.count === "number") state.serverAttempts = data.serverAttempts;
     if(typeof data.serverFlashKnown === "number" && isFinite(data.serverFlashKnown)) state.serverFlashKnown = data.serverFlashKnown;
-    if(typeof data.view === "string" && ["home","course","sim","library","dash","signin","signup","profile","settings"].indexOf(data.view) >= 0) state.view = data.view;
+    if(typeof data.view === "string" && ["home","course","sim","library","dash","signin","signup","profile","settings","admin"].indexOf(data.view) >= 0) state.view = data.view;
     if(typeof data.libTab === "string" && ["artifacts","glossary","acronyms","formulas","flashcards"].indexOf(data.libTab) >= 0) state.libTab = data.libTab;
   }catch(e){ /* corrupted or unavailable storage — start fresh */ }
 }
@@ -1285,6 +1332,12 @@ function applyAuthChrome(){
       var or2 = document.getElementById("signinOr"); if(or2) or2.classList.add("hidden");
     }
   }
+  /* Admin entry points — the Admin tab and the profile-menu item exist
+     in the DOM for everyone but are only ever unhidden for an admin
+     account, so learners never see them at all. */
+  var isAdm = isAdminAccount();
+  var adminTabEl = document.getElementById("adminTab"); if(adminTabEl) adminTabEl.hidden = !isAdm;
+  var adminItemEl = document.getElementById("menuAdminBtn"); if(adminItemEl) adminItemEl.hidden = !isAdm;
   refreshIcons();
 }
 function syncLoggedInChrome(){ applyAuthChrome(); }
@@ -1294,10 +1347,13 @@ function doSignOut(){
   if(state.server){ apiSend("POST", "/auth/logout", {}).catch(function(){}); state.server = false; }
   if(state.profile) state.savedProfile = state.profile;
   state.profile = null;
+  pendingView = null;
   authFormMode = state.savedProfile ? "signin" : "signup";
   saveState();
   applyAuthChrome();
-  if(state.view === "profile" || state.view === "settings"){ showView("home"); return; }
+  /* Signing out while on a signed-in-only page (account pages or any
+     gated content view) returns to the public home page. */
+  if(["profile","settings","course","sim","library","admin"].indexOf(state.view) >= 0){ showView("home"); return; }
   if(state.view === "dash") renderDash();
   if(state.view === "home") renderHomeModules();
 }
@@ -1404,7 +1460,12 @@ function profileFromServer(u, keep){
     name: u.name, email: u.email, examDate: u.exam_date || null,
     avatar: serverAvatar || keep.avatar || null,
     passHash: keep.passHash || null,
-    server: true
+    server: true,
+    /* The account's role comes from the server (GET /me, sign-in and
+       sign-up all return it): "admin" unlocks the Admin dashboard,
+       anything else is a regular learner. Device-local accounts never
+       carry a role from the server, so they are always learners. */
+    role: (u && u.role === "admin") ? "admin" : "learner"
   };
 }
 /* Push the profile picture to the server account so it follows the
@@ -1535,6 +1596,12 @@ function initServerSession(){
   apiGet("/me").then(function(res){
     if(res.status === 200 && res.data && res.data.user){
       adoptServerSession(res.data.user, null, null);
+      /* If the boot-time gate parked this visitor on the sign-in page
+         (the view they were restoring needs an account) but the server
+         session is live after all, take them where they were headed —
+         showView routes the dashboard landing through the parked
+         destination when there is one. */
+      if(state.view === "signin" || state.view === "signup") showView("dash");
     } else if(res.status === 401){
       state.server = false;
       /* The session cookie is gone, but that does not make a server
@@ -1549,6 +1616,10 @@ function initServerSession(){
       }
       saveState();
       applyAuthChrome();
+      /* If that left the visitor signed out while a gated or account
+         view is on screen, run it through showView again so the gate
+         sends them to Sign in instead of leaving content up. */
+      if(!state.profile && (GATED_VIEWS.indexOf(state.view) >= 0 || state.view === "profile" || state.view === "settings")) showView(state.view);
     }
   }).catch(function(){ /* server unreachable — device-local mode continues */ });
 }
@@ -1667,6 +1738,8 @@ var menuProfileBtn = document.getElementById("menuProfileBtn");
 if(menuProfileBtn) menuProfileBtn.addEventListener("click", function(){ closeProfileMenu(); showView("profile"); });
 var menuSettingsBtn = document.getElementById("menuSettingsBtn");
 if(menuSettingsBtn) menuSettingsBtn.addEventListener("click", function(){ closeProfileMenu(); showView("settings"); });
+var menuAdminBtn = document.getElementById("menuAdminBtn");
+if(menuAdminBtn) menuAdminBtn.addEventListener("click", function(){ closeProfileMenu(); showView("admin"); });
 var menuSignOutBtn = document.getElementById("menuSignOutBtn");
 if(menuSignOutBtn) menuSignOutBtn.addEventListener("click", function(){ closeProfileMenu(); doSignOut(); });
 
@@ -1688,6 +1761,18 @@ function showView(name){
   if(state.profile && (name === "signin" || name === "signup")) name = "dash";
   /* Profile and Settings belong to a signed-in account. */
   if(!state.profile && (name === "profile" || name === "settings")) name = "signin";
+  /* Content gate: the Course, Exam Simulator, Library and Admin views
+     are for signed-in learners only. Home stays public so visitors can
+     see what the course is; a signed-out visitor heading for content
+     is sent to the sign-in page instead, and the destination is kept
+     so signing in takes them straight there. */
+  if(!state.profile && GATED_VIEWS.indexOf(name) >= 0){ pendingView = name; name = "signin"; }
+  /* After sign-in, the usual landing is the dashboard — if the visitor
+     was gated on their way somewhere, honour that destination once. */
+  if(name === "dash" && pendingView && state.profile){ name = pendingView; pendingView = null; }
+  /* The Admin dashboard belongs to admin accounts only — a signed-in
+     learner who somehow asks for it lands on their own dashboard. */
+  if(name === "admin" && state.profile && !isAdminAccount()) name = "dash";
   state.view = name;
   saveState();
   if(name !== "course" && typeof stopLessonAudio === "function") stopLessonAudio();
@@ -1698,6 +1783,7 @@ function showView(name){
   scrollTopNow();
   if(name==="home" && typeof renderHomeModules === "function") renderHomeModules();
   if(name==="dash") renderDash();
+  if(name==="admin" && typeof renderAdmin === "function") renderAdmin();
   if(name==="profile" && typeof renderProfile === "function") renderProfile();
   if(name==="settings" && typeof renderSettings === "function") renderSettings();
 }
@@ -1777,7 +1863,7 @@ document.getElementById("signupForm").addEventListener("submit", function(e){
       return;
     }
     hashPassword(email, pass).then(function(passHash){
-      state.profile = { name:name, email:email, examDate:date || null, passHash:passHash, avatar:null };
+      state.profile = { name:name, email:email, examDate:date || null, passHash:passHash, avatar:null, role:"learner" };
       state.savedProfile = state.profile;
       state.server = false;
       saveState();
@@ -1950,6 +2036,9 @@ function renderCourseSide(){
   refreshIcons();
 }
 function openModuleInCourse(modId, firstLesson){
+  /* Home module cards are public teasers; the lessons themselves are
+     gated, so a signed-out tap goes to Sign in, not into the course. */
+  if(!state.profile){ pendingView = "course"; showView("signin"); return; }
   state.openModule = modId;
   saveState();
   if(firstLesson && modById[modId].lessons.length) selectLesson(modById[modId].lessons[0].id);
@@ -2061,6 +2150,9 @@ function wireLessonAudio(lessonId){
   paint();
 }
 function selectLesson(lessonId){
+  /* Lessons are signed-in content, whichever path leads here (course
+     list, search combobox, a Library “Taught in” link). */
+  if(!state.profile){ pendingView = "course"; showView("signin"); return; }
   state.currentLesson = lessonId;
   var fl = flatLessons[lessonIndex[lessonId]];
   state.openModule = fl.mod.id;
@@ -2284,6 +2376,10 @@ function sampleMock(n){
   return shuffle(picks);
 }
 function startQuiz(cfg){
+  /* Mocks, drills and checkpoints are signed-in content — a signed-out
+     start (e.g. from a stale view) goes to Sign in, and no timer or
+     quiz state is created. */
+  if(!state.profile){ pendingView = "sim"; showView("signin"); return; }
   var qs, label, timed = false, seconds = 0, instant = true;
   if(cfg.mode === "mock"){
     qs = sampleMock(cfg.size);
@@ -2653,9 +2749,9 @@ function renderDash(){
       '<div style="padding-top:34px;max-width:640px"><h2 class="sec">Your personal dashboard</h2>' +
       (saved
         ? '<p class="sec-sub">Welcome back, '+esc(givenName(saved.name))+' — you are signed out. Sign in to see your study command center: lesson progress across all 16 modules, every quiz and mock attempt with scores, accuracy by ECO domain, flashcard mastery, and your exam countdown.</p>' +
-          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignin">'+icon("log-in")+'Sign in as '+esc(givenName(saved.name))+'</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Browse the course first</button></div>'
+          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignin">'+icon("log-in")+'Sign in as '+esc(givenName(saved.name))+'</button><button class="btn ghost" data-goto="home">'+icon("house")+'Preview the course on Home</button></div>'
         : '<p class="sec-sub">Create a free account and this page becomes your study command center: lesson progress across all 16 modules, every quiz and mock attempt with scores, accuracy by ECO domain, flashcard mastery, and a countdown to your exam date.</p>' +
-          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignup">'+icon("user-round-plus")+'Create free account</button><button class="btn ghost" data-goto="course">'+icon("book-open")+'Browse the course first</button></div>') +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dashSignup">'+icon("user-round-plus")+'Create free account</button><button class="btn ghost" data-goto="home">'+icon("house")+'Preview the course on Home</button></div>') +
       (!saved && (state.attempts.length || doneCount) ? '<p style="margin-top:18px;color:var(--ink2)">You have already studied as a guest in this browser — '+doneCount+' lesson'+(doneCount===1?"":"s")+' completed and '+state.attempts.length+' attempt'+(state.attempts.length===1?"":"s")+' taken. Create an account and they will show here under your name.</p>' : '') +
       '</div>';
     var ds = document.getElementById("dashSignup");
@@ -2731,6 +2827,120 @@ function renderDash(){
   var gl = body.querySelector("[data-goto-link]");
   if(gl) gl.addEventListener("click", function(e){ e.preventDefault(); showView("sim"); });
 }
+/* ---------------- admin dashboard ----------------
+   Visible only to admin accounts (the role comes from the server —
+   see profileFromServer). Every number on this page comes from
+   GET /admin/stats on the PMP Prep API, fetched fresh each time the
+   view opens with the learner's session cookie; nothing is cached or
+   invented locally. If the server can't be reached, or the session is
+   no longer recognised as an admin session, the page says so plainly
+   instead of showing figures. */
+function fmtCount(n){ return (typeof n === "number" && isFinite(n)) ? n.toLocaleString() : "0"; }
+function fmtAdminDate(iso){
+  if(!iso) return "";
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" });
+}
+function adminHeadHTML(){
+  return '<div class="admin-head"><div><h1>Admin dashboard</h1><p class="admin-sub">Overall statistics for PMP Prep, live from the server.</p></div>' +
+    '<button class="btn plain small" id="adminRefresh" type="button">' + icon("refresh-cw") + 'Refresh</button></div>';
+}
+function wireAdminHead(){
+  var rb = document.getElementById("adminRefresh");
+  if(rb) rb.addEventListener("click", function(){ renderAdmin(); });
+  refreshIcons();
+}
+var adminReqSeq = 0;
+function renderAdmin(){
+  var body = document.getElementById("adminBody");
+  if(!body) return;
+  /* Defence in depth alongside the showView gate: the dashboard never
+     renders for a signed-out visitor or a non-admin account. */
+  if(!state.profile){ showView("signin"); return; }
+  if(!isAdminAccount()){ showView("dash"); return; }
+  var seq = ++adminReqSeq;
+  body.innerHTML = adminHeadHTML() +
+    '<div class="profile-card admin-status"><p>Loading statistics from the server…</p></div>';
+  wireAdminHead();
+  function adminFail(html, sessionExpired){
+    if(seq !== adminReqSeq) return;
+    body.innerHTML = adminHeadHTML() +
+      '<div class="profile-card admin-status">' + html +
+      '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">' +
+      (sessionExpired
+        ? '<button class="btn small" id="adminRelogin" type="button">' + icon("log-in") + 'Sign in again</button>'
+        : '<button class="btn small" id="adminRetry" type="button">' + icon("refresh-cw") + 'Try again</button>') +
+      '</div></div>';
+    wireAdminHead();
+    var rt = document.getElementById("adminRetry");
+    if(rt) rt.addEventListener("click", function(){ renderAdmin(); });
+    var rl = document.getElementById("adminRelogin");
+    if(rl) rl.addEventListener("click", function(){ doSignOut(); showView("signin"); });
+  }
+  apiGet("/admin/stats").then(function(res){
+    if(seq !== adminReqSeq) return;
+    if(res.status === 200 && res.data){
+      var s = (res.data.stats && typeof res.data.stats === "object") ? res.data.stats : res.data;
+      paintAdminStats(s);
+      return;
+    }
+    if(res.status === 401){
+      adminFail('<h2>Your session has expired</h2><p>The server no longer recognises this sign-in, so the statistics can&rsquo;t be loaded. Sign in again to continue.</p>', true);
+      return;
+    }
+    if(res.status === 403){
+      adminFail('<h2>Admin access isn&rsquo;t enabled for this account on the server</h2><p>The server refused the statistics request for this account. If the role was changed recently, sign out and back in so this device picks it up.</p>', false);
+      return;
+    }
+    adminFail('<h2>Statistics couldn&rsquo;t be loaded</h2><p>The server replied with an unexpected response (status ' + res.status + '). Nothing is shown rather than guess at the numbers — try again in a moment.</p>', false);
+  }).catch(function(){
+    adminFail('<h2>The server couldn&rsquo;t be reached</h2><p>These statistics come from the PMP Prep server only, so nothing is shown while it&rsquo;s unreachable. Check your connection and try again.</p>', false);
+  });
+}
+function paintAdminStats(s){
+  var body = document.getElementById("adminBody");
+  if(!body) return;
+  function num(v){ return (typeof v === "number" && isFinite(v)) ? v : 0; }
+  var avg = (typeof s.average_attempt_score === "number" && isFinite(s.average_attempt_score))
+    ? Math.round(s.average_attempt_score * 100) + "%" : "—";
+  function statCard(iconName, label, big, sub){
+    return '<div class="dash-card"><h3>' + icon(iconName) + esc(label) + '</h3><div class="big">' + big + '</div><p>' + sub + '</p></div>';
+  }
+  function lessonRows(list){
+    if(!Array.isArray(list) || !list.length) return '<p class="admin-empty">No lesson completions recorded yet.</p>';
+    return list.map(function(it){
+      it = it || {};
+      var title = it.title || lessonTitleById(it.lesson_id) || it.lesson_id || "Lesson";
+      return '<div class="admin-row"><span>' + esc(title) + '</span><span class="cnt">' + fmtCount(num(it.completions)) + '</span></div>';
+    }).join("");
+  }
+  var recent = Array.isArray(s.recent_learners) ? s.recent_learners : [];
+  body.innerHTML = adminHeadHTML() +
+    '<div class="admin-grid">' +
+      statCard("users-round", "Learners", fmtCount(num(s.total_learners)), "Total registered learners") +
+      statCard("user-round-plus", "New sign-ups · 7 days", fmtCount(num(s.signups_last_7_days)), fmtCount(num(s.signups_last_30_days)) + " in the last 30 days") +
+      statCard("activity", "Active learners · 7 days", fmtCount(num(s.active_learners_7d)), "Learners active in the last 7 days") +
+      statCard("book-open", "Lesson completions", fmtCount(num(s.total_lesson_completions)), "Lessons marked complete, across all learners") +
+      statCard("clipboard-check", "Quiz attempts", fmtCount(num(s.total_quiz_attempts)), fmtCount(num(s.finished_quiz_attempts)) + " finished") +
+      statCard("target", "Average attempt score", avg, "Across finished quiz attempts") +
+    '</div>' +
+    (s.active_learners_definition ? '<p class="admin-note">' + icon("info") + '<span>&ldquo;Active&rdquo; as counted by the server: ' + esc(s.active_learners_definition) + '</span></p>' : '') +
+    '<div class="admin-cols">' +
+      '<div class="dash-card"><h3>' + icon("trending-up") + 'Most completed lessons</h3><div style="margin-top:6px">' + lessonRows(s.most_completed_lessons) + '</div></div>' +
+      '<div class="dash-card"><h3>' + icon("trending-down") + 'Least completed lessons</h3><div style="margin-top:6px">' + lessonRows(s.least_completed_lessons) + '</div></div>' +
+    '</div>' +
+    '<div class="dash-card" style="margin-top:14px"><h3>' + icon("history") + 'Recent learners</h3>' +
+      (recent.length ? recent.map(function(r){
+        r = r || {};
+        return '<div class="admin-learner"><span class="who"><strong>' + esc(r.name || "Learner") + '</strong><span>' + esc(r.email || "") + '</span></span>' +
+          '<span class="meta">' + fmtCount(num(r.lessons_completed)) + ' lessons · ' + fmtCount(num(r.quiz_attempts)) + ' attempts</span>' +
+          (r.created_at ? '<span class="when">Joined ' + esc(fmtAdminDate(r.created_at)) + '</span>' : '') + '</div>';
+      }).join("") : '<p class="admin-empty">No learners yet.</p>') +
+    '</div>';
+  wireAdminHead();
+}
+
 /* ---------------- profile & settings ---------------- */
 function renderProfile(){
   var body = document.getElementById("profileBody");
