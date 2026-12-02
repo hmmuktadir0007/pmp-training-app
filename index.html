@@ -78,6 +78,12 @@
   /* ---------- header / nav (shadcn/ui) ---------- */
   header{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--background) 92%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
   .nav{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
+  /* Header actions (profile chip / Sign in / Create free account) live in
+     one right-aligned group: margin-left:auto keeps the group — and the
+     Create free account button in it — on the right side of the header
+     even when the header wraps onto a second row, instead of the button
+     wrapping to the left under the brand. */
+  .nav-actions{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
   /* Logo lockup — designed mark: deep-forest rounded tile, cream “P” stem
      whose bowl resolves into the pass mark, terracotta point for the target. */
   .brand{margin-right:auto;display:flex;align-items:center;gap:11px;color:var(--foreground);text-decoration:none}
@@ -561,6 +567,35 @@
   .admin-learner .meta{margin-left:auto;color:var(--ink2);font-size:.86rem;font-variant-numeric:tabular-nums}
   .admin-learner .when{color:var(--ink2);font-size:.84rem;font-variant-numeric:tabular-nums}
 
+  /* ---------- signed-out previews (Course / Simulator / Library) ----------
+     A gist of what is inside each gated section: titles, formats and
+     counts, plus a few sample entries — never the full content. Shown
+     only while signed out; the full views stay hidden until sign-in. */
+  .preview{padding-top:36px}
+  @media (max-width:640px){ .preview{padding-top:26px} }
+  .preview-cta{display:flex;gap:16px 22px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:22px 0 28px}
+  .preview-cta strong{font-size:1.02rem}
+  .preview-cta p{margin:3px 0 0;color:var(--ink2);font-size:.95rem;line-height:1.55;max-width:38em}
+  .preview-cta .cta-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .pv-mod{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow)}
+  .pv-mod-head{display:flex;gap:14px;align-items:flex-start}
+  .pv-mod-head h4{margin:1px 0 4px;font-size:1.02rem;line-height:1.35;font-weight:700}
+  .pv-mod-head p{margin:0;color:var(--ink2);font-size:.88rem;line-height:1.5}
+  .pv-mod-head .meta{display:block;margin-top:7px;font-size:.8rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .pv-lessons{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line-soft);display:grid;gap:7px}
+  .pv-lessons li{display:flex;gap:9px;align-items:baseline;font-size:.92rem;line-height:1.45}
+  .pv-lessons .pv-ref{flex:none;font-size:.7rem;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums;color:var(--clay);background:var(--clay-soft);border-radius:7px;padding:2.5px 7px}
+  .pv-lessons .pv-min{margin-left:auto;flex:none;color:var(--ink2);font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .preview .sim-modes{padding-top:4px}
+  .pv-rows{display:grid;gap:8px;margin-top:4px}
+  .pv-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line-soft);padding-top:8px;font-size:.93rem;line-height:1.45}
+  .pv-row:first-child{border-top:none;padding-top:0}
+  .pv-row .pv-num{font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+  .pv-counts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:6px}
+  @media (max-width:900px){ .pv-counts{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:560px){ .pv-counts{grid-template-columns:repeat(2,1fr)} }
+  .pv-h{font-family:"Newsreader",Georgia,serif;font-size:1.35rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:28px 0 12px}
+
   footer{border-top:1px solid var(--line-soft);margin-top:72px;padding:30px 0 44px;color:var(--ink2);font-size:.88rem;line-height:1.65}
   footer strong{color:var(--ink)}
   .hidden{display:none!important}
@@ -740,6 +775,7 @@
       <button class="tab" role="tab" data-view="dash" aria-selected="false"><i data-lucide="layout-dashboard"></i>My Dashboard</button>
       <button class="tab" role="tab" data-view="admin" id="adminTab" aria-selected="false" hidden><i data-lucide="shield-check"></i>Admin</button>
     </nav>
+    <div class="nav-actions">
     <div class="profile-menu-wrap" id="profileMenuWrap">
       <button class="profile-chip" id="profileChip" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu"><span class="avatar" id="chipAvatar">?</span><span id="chipName">Learner</span><i data-lucide="chevron-down" class="chip-chev"></i></button>
       <div class="profile-menu hidden" id="profileMenu" role="menu" aria-label="Account menu">
@@ -753,6 +789,7 @@
     </div>
     <button class="btn small plain" id="navSigninBtn"><i data-lucide="log-in"></i>Sign in</button>
     <button class="btn small" id="navSignupBtn"><i data-lucide="user-round-plus"></i>Create free account</button>
+    </div>
   </div>
 </header>
 
@@ -843,6 +880,8 @@
 
   <!-- ================= COURSE ================= -->
   <section class="view" id="view-course">
+    <div class="preview" id="coursePreview" hidden></div>
+    <div id="courseFull">
     <div class="course-search">
       <div class="cs-box">
         <i data-lucide="search" aria-hidden="true"></i>
@@ -856,10 +895,13 @@
       <aside class="course-side" id="courseSide" aria-label="Course modules"></aside>
       <article class="reader" id="reader"></article>
     </div>
+    </div>
   </section>
 
   <!-- ================= SIMULATOR ================= -->
   <section class="view" id="view-sim">
+    <div class="preview" id="simPreview" hidden></div>
+    <div id="simFull">
     <div id="simHome">
       <div class="sim-modes">
         <div class="mode-card">
@@ -898,10 +940,13 @@
       <p style="color:var(--ink2);max-width:46em">The real PMP exam is 180 questions in 240 minutes, with two scheduled 10-minute breaks. These mocks scale that pace (about 1.33 minutes per question) so your timing practice transfers. All questions are original practice items written for this app — study aids keyed to the PMBOK® Guide structure, not PMI exam content.</p>
     </div>
     <div class="quiz-shell hidden" id="quizShell"></div>
+    </div>
   </section>
 
   <!-- ================= LIBRARY ================= -->
   <section class="view" id="view-library">
+    <div class="preview" id="libPreview" hidden></div>
+    <div id="libFull">
     <div class="lib-tabs" role="tablist" aria-label="Library">
       <button class="lib-tab" data-lib="artifacts" aria-selected="true"><i data-lucide="files"></i>Artifacts · Section 4.6</button>
       <button class="lib-tab" data-lib="glossary" aria-selected="false"><i data-lucide="book-a"></i>Glossary</button>
@@ -910,6 +955,7 @@
       <button class="lib-tab" data-lib="flashcards" aria-selected="false"><i data-lucide="layers"></i>Flashcards</button>
     </div>
     <div id="libBody"></div>
+    </div>
   </section>
 
   <!-- ================= DASHBOARD ================= -->
@@ -1083,14 +1129,21 @@ var state = {
   serverFlashKnown: 0,         // flashcards the server counts as known (identity stays local)
   voice: "aria"                // narrator voice for lesson audio: "aria" (female) or "helio" (male)
 };
-/* Content gating: Home is public, but the Course, Exam Simulator,
-   Library and Admin views need a signed-in account (Admin also needs
-   the admin role). When a signed-out visitor asks for a gated view,
+/* Content gating: Home is public. The Course, Exam Simulator and
+   Library views open for everyone, but a signed-out visitor sees a
+   preview there — module and lesson titles, simulator formats and
+   question counts, library counts and sample entries — while the full
+   lessons, mocks, flashcards and library content stay behind sign-in
+   (syncPreviewGate swaps the preview and full containers). The Admin
+   view stays fully gated: when a signed-out visitor asks for it,
    showView parks the destination here and sends them to Sign in
    instead; the first post-sign-in navigation to the dashboard then
-   lands them where they were headed. */
+   lands them where they were headed. Preview sign-in prompts use the
+   same parking, so signing in from a preview lands back on that
+   section, now unlocked. */
 var pendingView = null;
-var GATED_VIEWS = ["course", "sim", "library", "admin"];
+var PREVIEW_VIEWS = ["course", "sim", "library"];
+var GATED_VIEWS = ["admin"];
 function isAdminAccount(){ return !!(state.profile && state.profile.role === "admin"); }
 var flatLessons = [];
 MODULES.forEach(function(m){ m.lessons.forEach(function(l){ flatLessons.push({ mod:m, lesson:l }); }); });
@@ -1338,6 +1391,9 @@ function applyAuthChrome(){
   var isAdm = isAdminAccount();
   var adminTabEl = document.getElementById("adminTab"); if(adminTabEl) adminTabEl.hidden = !isAdm;
   var adminItemEl = document.getElementById("menuAdminBtn"); if(adminItemEl) adminItemEl.hidden = !isAdm;
+  /* Keep the Course / Simulator / Library preview-vs-full swap in step
+     with sign-in state (defined in a later script — guarded until then). */
+  if(typeof syncPreviewGate === "function") syncPreviewGate();
   refreshIcons();
 }
 function syncLoggedInChrome(){ applyAuthChrome(); }
@@ -1761,11 +1817,11 @@ function showView(name){
   if(state.profile && (name === "signin" || name === "signup")) name = "dash";
   /* Profile and Settings belong to a signed-in account. */
   if(!state.profile && (name === "profile" || name === "settings")) name = "signin";
-  /* Content gate: the Course, Exam Simulator, Library and Admin views
-     are for signed-in learners only. Home stays public so visitors can
-     see what the course is; a signed-out visitor heading for content
-     is sent to the sign-in page instead, and the destination is kept
-     so signing in takes them straight there. */
+  /* Content gate: only the Admin view still sends a signed-out visitor
+     straight to Sign in. Course, Exam Simulator and Library open as
+     previews when signed out (syncPreviewGate, below, swaps in the
+     gist and hides the full content), so visitors can see what is
+     inside before creating an account. */
   if(!state.profile && GATED_VIEWS.indexOf(name) >= 0){ pendingView = name; name = "signin"; }
   /* After sign-in, the usual landing is the dashboard — if the visitor
      was gated on their way somewhere, honour that destination once. */
@@ -1780,6 +1836,7 @@ function showView(name){
   closeProfileMenu();
   document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
   document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.dataset.view===name ? "true":"false"); });
+  if(typeof syncPreviewGate === "function") syncPreviewGate();
   scrollTopNow();
   if(name==="home" && typeof renderHomeModules === "function") renderHomeModules();
   if(name==="dash") renderDash();
@@ -2036,9 +2093,11 @@ function renderCourseSide(){
   refreshIcons();
 }
 function openModuleInCourse(modId, firstLesson){
-  /* Home module cards are public teasers; the lessons themselves are
-     gated, so a signed-out tap goes to Sign in, not into the course. */
-  if(!state.profile){ pendingView = "course"; showView("signin"); return; }
+  /* Home module cards are public teasers; a signed-out tap opens the
+     Course preview (every module and lesson title, with the sign-in
+     prompt) rather than going straight to Sign in — the lessons
+     themselves stay gated. */
+  if(!state.profile){ state.openModule = modId; saveState(); showView("course"); return; }
   state.openModule = modId;
   saveState();
   if(firstLesson && modById[modId].lessons.length) selectLesson(modById[modId].lessons[0].id);
@@ -2737,6 +2796,145 @@ function renderFlash(body){
   flashMotion = "";
 }
 renderLib();
+
+/* ---------------- signed-out previews ----------------
+   The gist a signed-out visitor gets in place of the gated content,
+   built entirely from the app's real data: the Course preview lists
+   every module with its lesson titles and counts, the Simulator
+   preview lists the mock / drill / checkpoint formats with the real
+   question counts behind them, and the Library preview lists the real
+   collection counts plus a few sample entries. Lesson bodies, question
+   stems, flashcard backs and the searchable library never render here
+   — the full containers stay hidden until sign-in (syncPreviewGate). */
+function previewCtaHTML(view, unlockText){
+  return '<div class="preview-cta"><div><strong>Sign in to access the full ' + esc(unlockText) + '</strong>' +
+    '<p>This preview shows what is inside. Create a free account — or sign in if you already have one — to open the full content, with your progress tracked and synced across devices.</p></div>' +
+    '<div class="cta-btns"><button class="btn" type="button" data-preview-auth="signup" data-preview-view="' + view + '">' + icon("user-round-plus") + 'Create free account</button>' +
+    '<button class="btn plain" type="button" data-preview-auth="signin" data-preview-view="' + view + '">' + icon("log-in") + 'Sign in</button></div></div>';
+}
+function renderCoursePreview(){
+  var el = document.getElementById("coursePreview");
+  if(!el) return;
+  var parts = [];
+  MODULES.forEach(function(m){ if(parts.indexOf(m.part) < 0) parts.push(m.part); });
+  var html = '<h2 class="sec">The course, at a glance</h2>' +
+    '<p class="sec-sub">' + MODULES.length + ' modules · ' + flatLessons.length + ' lessons · about ' + (Math.round(totalMinutes / 60 * 10) / 10) + ' hours of study, following the book&rsquo;s own structure. Every module and lesson title is listed below — the lesson text, narration, visuals and module checkpoints open with a free account.</p>' +
+    previewCtaHTML("course", "course");
+  parts.forEach(function(p){
+    html += '<div class="part"><h3>' + esc(p) + '</h3><div class="mod-grid">';
+    MODULES.filter(function(m){ return m.part === p; }).forEach(function(m){
+      var mins = m.lessons.reduce(function(s, l){ return s + l.minutes; }, 0);
+      html += '<div class="pv-mod"><div class="pv-mod-head"><span class="mod-num">' + m.number + '</span><div><h4>' + esc(m.title) + '</h4><p>' + esc(prettySource(m.source)) + '</p>' +
+        '<span class="meta">' + m.lessons.length + ' lessons · ' + mins + ' min · feeds ' + m.eco.map(function(e){ return ECO_LABELS[e]; }).join(", ") + '</span></div></div>' +
+        '<ul class="pv-lessons">' + m.lessons.map(function(l){
+          return '<li><span class="pv-ref">' + esc(refNum(l.ref)) + '</span><span>' + esc(l.title) + '</span><span class="pv-min">' + l.minutes + ' min</span></li>';
+        }).join("") + '</ul></div>';
+    });
+    html += '</div></div>';
+  });
+  html += previewCtaHTML("course", "course");
+  el.innerHTML = html;
+}
+function renderSimPreview(){
+  var el = document.getElementById("simPreview");
+  if(!el) return;
+  function bankCount(eco){ return QUESTIONS.filter(function(q){ return q.eco === eco; }).length; }
+  function moduleQCount(id){ return QUESTIONS.filter(function(q){ return q.moduleId === id; }).length; }
+  var html = '<h2 class="sec">Exam Simulator, at a glance</h2>' +
+    '<p class="sec-sub">Three ways to practise, all drawn from the same bank of ' + QUESTIONS.length + ' original questions with explanations, weighted to the July 2026 ECO (People 33% · Process 41% · Business Environment 26%). The real exam is 180 questions in 240 minutes; these formats scale that pace. Starting a mock, drill or checkpoint needs a free account.</p>' +
+    previewCtaHTML("sim", "Exam Simulator") +
+    '<div class="sim-modes">' +
+    '<div class="mode-card"><span class="card-icon">' + icon("timer") + '</span><h3>Timed mock exam</h3>' +
+      '<p>Questions sampled from the full bank in true ECO proportions, against the clock, with answers revealed only at the end — like the real thing.</p>' +
+      '<div class="pv-rows">' +
+      '<div class="pv-row"><span>Short mock</span><span class="pv-num">20 questions · 27 min</span></div>' +
+      '<div class="pv-row"><span>Standard mock</span><span class="pv-num">30 questions · 40 min</span></div>' +
+      '<div class="pv-row"><span>Long mock</span><span class="pv-num">60 questions · 80 min</span></div>' +
+      '<div class="pv-row"><span>Question bank</span><span class="pv-num">' + QUESTIONS.length + ' questions</span></div>' +
+      '</div></div>' +
+    '<div class="mode-card"><span class="card-icon blue">' + icon("crosshair") + '</span><h3>Domain drill</h3>' +
+      '<p>Ten questions from one ECO domain, with instant feedback and an explanation after every answer — targeted repair work on a weak area.</p>' +
+      '<div class="pv-rows">' +
+      '<div class="pv-row"><span>People (33%)</span><span class="pv-num">' + bankCount("people") + ' in the bank</span></div>' +
+      '<div class="pv-row"><span>Process (41%)</span><span class="pv-num">' + bankCount("process") + ' in the bank</span></div>' +
+      '<div class="pv-row"><span>Business Environment (26%)</span><span class="pv-num">' + bankCount("business") + ' in the bank</span></div>' +
+      '<div class="pv-row"><span>Each drill</span><span class="pv-num">10 questions</span></div>' +
+      '</div></div>' +
+    '<div class="mode-card"><span class="card-icon clay">' + icon("bookmark-check") + '</span><h3>Chapter checkpoint</h3>' +
+      '<p>Finish a module in the course, then prove it here: every checkpoint question for that chapter, with instant feedback and explanations.</p>' +
+      '<div class="pv-rows">' +
+      '<div class="pv-row"><span>Checkpoints</span><span class="pv-num">One per module · ' + MODULES.length + ' modules</span></div>' +
+      MODULES.slice(0, 3).map(function(m){
+        return '<div class="pv-row"><span>Module ' + m.number + ' · ' + esc(m.title) + '</span><span class="pv-num">' + moduleQCount(m.id) + ' questions</span></div>';
+      }).join("") +
+      '<div class="pv-row"><span>All modules combined</span><span class="pv-num">' + QUESTIONS.length + ' questions</span></div>' +
+      '</div></div>' +
+    '</div>' +
+    previewCtaHTML("sim", "Exam Simulator");
+  el.innerHTML = html;
+}
+function renderLibraryPreview(){
+  var el = document.getElementById("libPreview");
+  if(!el) return;
+  function countCard(big, label){ return '<div class="stat"><b>' + big + '</b><span>' + label + '</span></div>'; }
+  var html = '<h2 class="sec">Library, at a glance</h2>' +
+    '<p class="sec-sub">The reference shelf behind the course — every artifact, term, acronym, formula and flashcard in one searchable place. The counts and sample entries below are the real collection; searching, browsing and flipping the full library needs a free account.</p>' +
+    previewCtaHTML("library", "Library") +
+    '<div class="pv-counts">' +
+      countCard(D.ARTIFACTS.length, "Artifacts across " + D.ARTIFACT_CATEGORIES.length + " categories (Section 4.6)") +
+      countCard(D.GLOSSARY.length, "Glossary terms, defined in plain language") +
+      countCard(D.ACRONYMS.length, "Acronyms used across the guide") +
+      countCard(D.FORMULAS.length, "Formulas the exam actually tests") +
+      countCard(D.FLASHCARDS.length, "Flashcards for spaced revision") +
+    '</div>' +
+    '<h3 class="pv-h">Sample artifacts</h3><div class="lib-grid">' +
+      D.ARTIFACTS.slice(0, 4).map(function(a){
+        return '<div class="lib-card"><span class="cat">' + esc(a.category) + '</span><h4>' + esc(a.name) + '</h4><p>' + esc(a.what) + '</p></div>';
+      }).join("") + '</div>' +
+    '<h3 class="pv-h">Sample glossary terms</h3><div class="gloss-grid">' +
+      D.GLOSSARY.slice(0, 4).map(function(g){
+        return '<div class="lib-card"><h4>' + esc(g.term) + '</h4><p>' + esc(g.definition) + '</p></div>';
+      }).join("") + '</div>' +
+    '<h3 class="pv-h">Sample formulas</h3><div class="lib-grid">' +
+      D.FORMULAS.slice(0, 4).map(function(f){
+        return '<div class="formula"><h4 style="margin:0">' + esc(f.name) + '</h4><span class="f">' + esc(f.formula) + '</span><p style="margin:4px 0 0;color:var(--ink2);font-size:.92rem">' + esc(f.meaning) + '</p></div>';
+      }).join("") + '</div>' +
+    '<h3 class="pv-h">Sample flashcards</h3><div class="lib-grid">' +
+      D.FLASHCARDS.slice(0, 4).map(function(c){
+        return '<div class="lib-card"><span class="cat">Flashcard · ' + esc(c.tag || "") + '</span><h4>' + esc(c.front) + '</h4><p>Tap a card in the full library to flip it and see the answer.</p></div>';
+      }).join("") + '</div>' +
+    previewCtaHTML("library", "Library");
+  el.innerHTML = html;
+}
+function renderPreviews(){
+  renderCoursePreview();
+  renderSimPreview();
+  renderLibraryPreview();
+}
+/* Swap each previewable section between its signed-out gist and its
+   full content. Signed in: previews hidden, full views shown, exactly
+   as before. Signed out: full containers hidden, previews shown. */
+function syncPreviewGate(){
+  var signedIn = !!state.profile;
+  [["coursePreview", "courseFull"], ["simPreview", "simFull"], ["libPreview", "libFull"]].forEach(function(pair){
+    var pv = document.getElementById(pair[0]), full = document.getElementById(pair[1]);
+    if(pv) pv.hidden = signedIn;
+    if(full) full.classList.toggle("hidden", !signedIn);
+  });
+  if(!signedIn) renderPreviews();
+  refreshIcons();
+}
+/* Preview sign-in prompts park the section the visitor was browsing,
+   so a successful sign-in / sign-up lands them back there unlocked
+   (showView honours pendingView on the dashboard landing). */
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-preview-auth]");
+  if(!b) return;
+  e.preventDefault();
+  pendingView = b.getAttribute("data-preview-view") || "course";
+  showView(b.getAttribute("data-preview-auth"));
+});
+syncPreviewGate();
 
 /* ---------------- dashboard ---------------- */
 function renderDash(){
