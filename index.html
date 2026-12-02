@@ -491,6 +491,19 @@
   .lib-card .cat{font-family:"DM Sans",sans-serif;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--clay);font-weight:700}
   .lib-card p{margin:7px 0 0;font-size:.94rem;color:var(--ink2);line-height:1.6}
   .lib-card p b{color:var(--ink)}
+  /* Related content on library cards — a “Taught in” lesson link on every
+     card, plus a formula chip only where the Formulas reference genuinely
+     defines the card's concept (chip text is read from that reference at
+     render time, never retyped). Icon boxes are reserved at final size so
+     the late Lucide swap cannot shift the label (see motion notes). */
+  .lib-related{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+  .flash-wrap .lib-related{border-top:none;padding-top:0;margin-top:16px;justify-content:center}
+  .lib-theory{display:inline-flex;align-items:flex-start;gap:6px;background:none;border:none;padding:0;min-height:0;color:var(--accent);font:inherit;font-size:.86rem;font-weight:600;text-align:left;cursor:pointer;line-height:1.45}
+  .lib-theory:hover{text-decoration:underline;text-underline-offset:3px}
+  .lib-theory .lt-pre{color:var(--ink2);font-weight:500}
+  .lib-theory svg,.lib-theory i[data-lucide]{width:14px;height:14px;margin-top:3px}
+  .lib-formula-chip{display:inline-flex;align-items:center;gap:6px;background:var(--sage-soft);color:var(--ink);border-radius:8px;padding:4px 10px;font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:.92rem;line-height:1.4}
+  .lib-formula-chip svg,.lib-formula-chip i[data-lucide]{width:13px;height:13px;color:var(--accent)}
   .gloss-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   @media (max-width:760px){ .gloss-grid{grid-template-columns:1fr} }
   .formula{background:var(--surface);border:1px solid var(--line-soft);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow)}
@@ -2410,6 +2423,149 @@ document.querySelectorAll(".lib-tab").forEach(function(t){
     renderLib();
   });
 });
+/* ---------------- library related content ----------------
+   Every artifact, glossary and flashcard card carries a “Taught in” link
+   to the lesson that explains its concept, and — only where the concept
+   genuinely has one — a formula chip. Chip text is never retyped here:
+   it is looked up by name in D.FORMULAS (the app's Formulas reference)
+   at render time, so a chip can only ever show a real reference formula.
+   A chip appears solely when a formula in that reference defines or
+   computes the card's own concept (the earned-value family, PERT and
+   the other three-point estimates, communication channels, EMV). Base
+   values the formulas merely use (EV, PV, AC, BAC) and concepts with no
+   reference formula get the theory link only. */
+var FORMULA_BY_NAME = {};
+D.FORMULAS.forEach(function(f){ FORMULA_BY_NAME[f.name] = f.formula; });
+function lessonTitleById(id){
+  var i = lessonIndex[id];
+  return i === undefined ? null : flatLessons[i].lesson.title;
+}
+/* Artifacts are taught as a catalog in Module 15, one lesson per
+   category — each artifact links to its own category's lesson. */
+var ARTIFACT_LESSON = {
+  "Strategy Artifacts": "artifacts-1",
+  "Logs & Registers": "artifacts-2",
+  "Plans": "artifacts-3",
+  "Hierarchy Charts": "artifacts-4",
+  "Baselines": "artifacts-4",
+  "Visual Data & Information": "artifacts-5",
+  "Reports": "artifacts-6",
+  "Agreements & Contracts": "artifacts-6",
+  "Other Artifacts": "artifacts-6"
+};
+/* Glossary terms link to the lesson that substantively teaches the
+   concept (checked against lesson bodies and key points). Terms the
+   course teaches only as exam vocabulary (lead, lag) link to the
+   Glossary Essentials lesson, which defines them by name. */
+var GLOSSARY_LESSON = {
+  "Acceptance Criteria": "dom-delivery-2",
+  "Adaptive Approach": "dom-lifecycle-2",
+  "Backlog": "artifacts-2",
+  "Baseline": "artifacts-4",
+  "Change Control Board (CCB)": "dom-planning-6",
+  "Contingency Reserve": "dom-planning-5",
+  "Crashing": "dom-planning-4",
+  "Critical Path": "dom-planning-4",
+  "Deliverable": "dom-delivery-2",
+  "Earned Value (EV)": "dom-measurement-2",
+  "Fast Tracking": "dom-planning-4",
+  "Float (Slack)": "dom-planning-4",
+  "Gold Plating": "dom-delivery-2",
+  "Issue": "artifacts-2",
+  "Lag": "appendices-4",
+  "Lead": "appendices-4",
+  "Management Reserve": "dom-planning-5",
+  "Outcome": "std-foundations-2",
+  "Portfolio": "std-foundations-2",
+  "Predictive Approach": "dom-lifecycle-2",
+  "Program": "std-foundations-2",
+  "Progressive Elaboration": "dom-planning-1",
+  "Risk": "dom-uncertainty-2",
+  "Scope Creep": "dom-work-4",
+  "Servant Leadership": "prin-6",
+  "Sponsor": "appendices-1",
+  "Stakeholder": "dom-stakeholder-1",
+  "Tailoring": "tailoring-1",
+  "Work Breakdown Structure (WBS)": "artifacts-4",
+  "Work in Progress (WIP) Limit": "dom-measurement-3"
+};
+/* Flashcards: glossary cards resolve through GLOSSARY_LESSON by term;
+   the rest are mapped here by card id. */
+var FLASH_LESSON = {
+  "fc-a-0": "dom-measurement-2", "fc-a-1": "dom-measurement-2",
+  "fc-a-2": "dom-measurement-3", "fc-a-3": "dom-planning-6",
+  "fc-a-4": "dom-measurement-2", "fc-a-5": "dom-planning-4",
+  "fc-a-6": "dom-measurement-2", "fc-a-7": "dom-measurement-2",
+  "fc-a-8": "dom-uncertainty-2", "fc-a-9": "dom-measurement-2",
+  "fc-a-10": "dom-measurement-2", "fc-a-11": "dom-work-3",
+  "fc-a-12": "dom-work-3", "fc-a-13": "dom-measurement-3",
+  "fc-a-14": "dom-measurement-1", "fc-a-15": "dom-measurement-3",
+  "fc-a-16": "artifacts-4", "fc-a-17": "dom-planning-3",
+  "fc-a-18": "appendices-2", "fc-a-19": "dom-measurement-2",
+  "fc-a-20": "artifacts-4", "fc-a-21": "artifacts-4",
+  "fc-a-22": "artifacts-4", "fc-a-23": "dom-work-3",
+  "fc-a-24": "dom-planning-2", "fc-a-25": "appendices-4",
+  "fc-a-26": "dom-measurement-2", "fc-a-27": "dom-measurement-2",
+  "fc-a-28": "dom-work-3", "fc-a-29": "dom-measurement-2",
+  "fc-a-30": "dom-measurement-2", "fc-a-31": "dom-uncertainty-1",
+  "fc-a-32": "artifacts-4",
+  "fc-f-0": "dom-measurement-2", "fc-f-1": "dom-measurement-2",
+  "fc-f-2": "dom-measurement-2", "fc-f-3": "dom-measurement-2",
+  "fc-f-4": "dom-measurement-2", "fc-f-5": "dom-measurement-2",
+  "fc-f-6": "dom-measurement-2", "fc-f-7": "dom-measurement-2",
+  "fc-f-8": "dom-measurement-2", "fc-f-9": "dom-planning-3",
+  "fc-f-10": "dom-planning-3", "fc-f-11": "dom-planning-3",
+  "fc-f-12": "dom-planning-6", "fc-f-13": "dom-uncertainty-2",
+  "fc-p-1": "prin-1", "fc-p-2": "prin-5", "fc-p-3": "prin-9",
+  "fc-p-4": "std-foundations-3", "fc-p-5": "dom-uncertainty-3",
+  "fc-p-6": "dom-uncertainty-3", "fc-p-7": "dom-team-4",
+  "fc-p-8": "models-6", "fc-p-9": "dom-stakeholder-2",
+  "fc-p-10": "dom-stakeholder-2", "fc-p-11": "models-3",
+  "fc-p-12": "models-4", "fc-p-13": "models-5",
+  "fc-p-14": "std-foundations-4", "fc-p-15": "tailoring-3",
+  "fc-p-16": "appendices-2"
+};
+/* Formula chips for acronym flashcards, whose fronts (CPI, CV…) are not
+   themselves Formulas-reference names. Formula flashcards need no entry:
+   their front IS the reference name, matched exactly at render time. */
+var FLASH_FORMULA = {
+  "fc-a-4": "Cost Performance Index",
+  "fc-a-6": "Cost Variance",
+  "fc-a-7": "Estimate at Completion (typical)",
+  "fc-a-8": "Expected Monetary Value",
+  "fc-a-9": "Estimate to Complete",
+  "fc-a-17": "PERT Expected Value",
+  "fc-a-26": "Schedule Performance Index",
+  "fc-a-27": "Schedule Variance",
+  "fc-a-29": "To-Complete Performance Index",
+  "fc-a-30": "Variance at Completion"
+};
+function relatedRowHTML(lessonId, formulaName){
+  var title = lessonId ? lessonTitleById(lessonId) : null;
+  var formula = formulaName ? FORMULA_BY_NAME[formulaName] : null;
+  if(!title && !formula) return "";
+  var h = '<div class="lib-related">';
+  if(title) h += '<button type="button" class="lib-theory" data-lib-lesson="'+lessonId+'">'+icon("book-open")+'<span><span class="lt-pre">Taught in:</span> '+esc(title)+'</span></button>';
+  if(formula) h += '<span class="lib-formula-chip">'+icon("sigma")+esc(formula)+'</span>';
+  return h + '</div>';
+}
+function flashRelatedHTML(card){
+  var lessonId = FLASH_LESSON[card.id] || (card.tag === "Glossary" ? GLOSSARY_LESSON[card.front] : null) || "appendices-4";
+  var formulaName = FLASH_FORMULA[card.id] || (FORMULA_BY_NAME[card.front] ? card.front : null);
+  return relatedRowHTML(lessonId, formulaName);
+}
+/* One delegated listener for every “Taught in” link in the library —
+   #libBody itself is never re-rendered, so this survives grid redraws,
+   glossary searches and flashcard flips alike. */
+document.getElementById("libBody").addEventListener("click", function(e){
+  var b = e.target.closest("[data-lib-lesson]");
+  if(!b) return;
+  var id = b.getAttribute("data-lib-lesson");
+  if(lessonIndex[id] === undefined) return;
+  selectLesson(id);
+  showView("course");
+  scrollTopNow();
+});
 function renderLib(){
   var body = document.getElementById("libBody");
   if(libTab === "artifacts"){
@@ -2423,7 +2579,7 @@ function renderLib(){
         return (!cat || a.category===cat) && (!term || (a.name+" "+a.what+" "+a.usedFor).toLowerCase().indexOf(term)>=0);
       });
       document.getElementById("artGrid").innerHTML = list.length ? list.map(function(a){
-        return '<div class="lib-card"><span class="cat">'+esc(a.category)+'</span><h4>'+esc(a.name)+'</h4><p>'+esc(a.what)+'</p><p><b>Used for:</b> '+esc(a.usedFor)+'</p></div>';
+        return '<div class="lib-card"><span class="cat">'+esc(a.category)+'</span><h4>'+esc(a.name)+'</h4><p>'+esc(a.what)+'</p><p><b>Used for:</b> '+esc(a.usedFor)+'</p>'+relatedRowHTML(ARTIFACT_LESSON[a.category] || "artifacts-1", null)+'</div>';
       }).join("") : '<div class="empty-note" style="grid-column:1/-1">No artifact matches that search.</div>';
     };
     document.getElementById("artSearch").addEventListener("input", draw);
@@ -2436,7 +2592,7 @@ function renderLib(){
       var term = document.getElementById("glossSearch").value.toLowerCase();
       var list = D.GLOSSARY.filter(function(g){ return !term || (g.term+" "+g.definition).toLowerCase().indexOf(term)>=0; });
       document.getElementById("glossGrid").innerHTML = list.length ? list.map(function(g){
-        return '<div class="lib-card"><h4>'+esc(g.term)+'</h4><p>'+esc(g.definition)+'</p></div>';
+        return '<div class="lib-card"><h4>'+esc(g.term)+'</h4><p>'+esc(g.definition)+'</p>'+relatedRowHTML(GLOSSARY_LESSON[g.term] || "appendices-4", null)+'</div>';
       }).join("") : '<div class="empty-note" style="grid-column:1/-1">No glossary term matches that search.</div>';
     };
     document.getElementById("glossSearch").addEventListener("input", drawG);
@@ -2465,6 +2621,7 @@ function renderFlash(body){
     '<div class="flash-wrap"><p class="mono" style="font-size:.8rem;color:var(--ink2)">Card '+(flashIdx+1)+' of '+D.FLASHCARDS.length+' · '+knownCount+' marked “know it” · '+esc(card.tag||"")+'</p>' +
     '<button class="flashcard'+(flashMotion ? " "+flashMotion : "")+'" id="flashCard" aria-label="Flashcard — activate to flip"><span class="side-label">'+(flashFlipped?"Definition":"Term — tap to flip")+'</span>' +
     (flashFlipped ? '<span class="back">'+esc(card.back)+'</span>' : '<span class="front">'+esc(card.front)+'</span>') + '</button>' +
+    flashRelatedHTML(card) +
     '<div class="flash-nav"><button class="btn plain small" id="flashPrev">'+icon("arrow-left")+'Prev</button>' +
     '<button class="btn '+(state.flashKnown[flashIdx]?"plain":"")+' small" id="flashKnown">'+(state.flashKnown[flashIdx]?icon("circle-check")+"Known":icon("check")+"Mark “know it”")+'</button>' +
     '<button class="btn plain small" id="flashShuffle">'+icon("shuffle")+'Shuffle deck</button>' +
