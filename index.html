@@ -299,6 +299,24 @@
   .reader .crumb .sep{opacity:.5;font-weight:400}
   .reader h2{font-family:"Newsreader",Georgia,serif;font-size:2rem;font-weight:600;letter-spacing:-.015em;line-height:1.18;margin:0 0 8px}
   .reader .src{color:var(--ink2);font-size:.94rem;margin:0 0 24px;line-height:1.6}
+  /* ---------- lesson narration player ---------- */
+  .listen{background:#1E4D36;color:#f3efe3;border-radius:18px;padding:16px 18px;margin:0 0 26px;display:flex;gap:14px;align-items:center}
+  .listen .play-btn{flex:none;width:48px;height:48px;border-radius:50%;border:none;background:#f3efe3;color:#1E4D36;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .listen .play-btn:hover{background:#fff}
+  .listen .play-btn svg{width:21px;height:21px}
+  .listen .play-btn .ic-pause{display:none}
+  .listen.playing .play-btn .ic-play{display:none}
+  .listen.playing .play-btn .ic-pause{display:block}
+  .listen .l-main{flex:1;min-width:0}
+  .listen .l-title{font-weight:700;font-size:.95rem;line-height:1.35;margin:0 0 2px}
+  .listen .l-sub{font-size:.8rem;opacity:.75;margin:0 0 9px}
+  .listen .l-track{position:relative;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+  .listen .l-track::before{content:"";position:absolute;left:0;right:0;height:5px;border-radius:99px;background:rgba(243,239,227,.28)}
+  .listen .l-fill{position:absolute;left:0;height:5px;border-radius:99px;background:#e8b04b;width:0%}
+  .listen .l-times{display:flex;justify-content:space-between;font-size:.74rem;font-variant-numeric:tabular-nums;opacity:.85;margin-top:1px}
+  .listen .l-speed{flex:none;border:1px solid rgba(243,239,227,.45);background:transparent;color:#f3efe3;border-radius:99px;font-family:inherit;font-size:.78rem;font-weight:700;padding:6px 11px;cursor:pointer}
+  .listen .l-speed:hover{border-color:#f3efe3}
+  @media (max-width:640px){ .listen{padding:14px} .listen .play-btn{width:44px;height:44px} }
   .reader .body p{margin:0 0 16px;font-size:1.04rem;line-height:1.75;color:var(--ink)}
   .kp{background:var(--sage-soft);border-radius:16px;padding:20px 22px;margin:24px 0}
   .kp h3{margin:0 0 10px;font-size:.98rem;font-weight:700}
@@ -1538,6 +1556,7 @@ function showView(name){
   if(!state.profile && (name === "profile" || name === "settings")) name = "signin";
   state.view = name;
   saveState();
+  if(name !== "course" && typeof stopLessonAudio === "function") stopLessonAudio();
   closeMainMenu();
   closeProfileMenu();
   document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
@@ -1792,6 +1811,76 @@ function openModuleInCourse(modId, firstLesson){
   else { renderCourseSide(); }
   showView("course");
 }
+/* ---------------- lesson narration ----------------
+   One pre-recorded narration per lesson (hosted on Cloudflare R2 at https://pub-22580961b49343fea5c116db08ae1897.r2.dev/<lesson-id>.mp3),
+   recorded at build time in a single warm teacher voice. LESSON_AUDIO
+   maps lesson id -> duration in seconds, measured from the files. */
+var LESSON_AUDIO = {"appendices-1":87,"appendices-2":151,"appendices-3":83,"appendices-4":181,"artifacts-1":89,"artifacts-2":101,"artifacts-3":93,"artifacts-4":109,"artifacts-5":103,"artifacts-6":96,"dom-delivery-1":81,"dom-delivery-2":234,"dom-delivery-3":91,"dom-delivery-4":76,"dom-lifecycle-1":97,"dom-lifecycle-2":239,"dom-lifecycle-3":95,"dom-lifecycle-4":93,"dom-measurement-1":85,"dom-measurement-2":206,"dom-measurement-3":107,"dom-measurement-4":87,"dom-measurement-5":82,"dom-planning-1":87,"dom-planning-2":95,"dom-planning-3":115,"dom-planning-4":92,"dom-planning-5":87,"dom-planning-6":97,"dom-stakeholder-1":84,"dom-stakeholder-2":92,"dom-stakeholder-3":75,"dom-team-1":81,"dom-team-2":71,"dom-team-3":80,"dom-team-4":168,"dom-team-5":90,"dom-team-6":76,"dom-uncertainty-1":92,"dom-uncertainty-2":111,"dom-uncertainty-3":107,"dom-uncertainty-4":86,"dom-work-1":80,"dom-work-2":82,"dom-work-3":97,"dom-work-4":91,"dom-work-5":80,"methods-1":80,"methods-2":247,"methods-3":87,"methods-4":94,"models-1":79,"models-2":88,"models-3":103,"models-4":95,"models-5":98,"models-6":91,"prin-1":80,"prin-10":86,"prin-11":80,"prin-12":81,"prin-2":73,"prin-3":72,"prin-4":69,"prin-5":78,"prin-6":85,"prin-7":78,"prin-8":78,"prin-9":88,"std-foundations-1":80,"std-foundations-2":115,"std-foundations-3":83,"std-foundations-4":157,"std-value-1":97,"std-value-2":74,"std-value-3":97,"std-value-4":98,"std-value-5":131,"tailoring-1":87,"tailoring-2":87,"tailoring-3":92,"tailoring-4":95};
+var lessonAudio = new Audio();
+lessonAudio.preload = "none";
+var audioLessonId = null, audioRates = [1, 1.25, 1.5, 0.75], audioRateIdx = 0;
+function fmtTime(s){ s = Math.max(0, Math.round(s||0)); return Math.floor(s/60) + ":" + ("0" + (s%60)).slice(-2); }
+function stopLessonAudio(){
+  lessonAudio.pause();
+  audioLessonId = null;
+  var box = document.getElementById("listenBox");
+  if(box) box.classList.remove("playing");
+}
+function wireLessonAudio(lessonId){
+  var box = document.getElementById("listenBox");
+  if(!box) return;
+  var btn = document.getElementById("listenBtn"),
+      fill = document.getElementById("listenFill"),
+      cur = document.getElementById("listenCur"),
+      dur = document.getElementById("listenDur"),
+      track = document.getElementById("listenTrack"),
+      speedBtn = document.getElementById("listenSpeed");
+  if(audioLessonId !== lessonId){
+    lessonAudio.src = "https://pub-22580961b49343fea5c116db08ae1897.r2.dev/" + lessonId + ".mp3";
+    audioLessonId = lessonId;
+  }
+  lessonAudio.playbackRate = audioRates[audioRateIdx];
+  speedBtn.textContent = audioRates[audioRateIdx] + "×";
+  function paint(){
+    var d = lessonAudio.duration || LESSON_AUDIO[lessonId] || 0;
+    var t = lessonAudio.currentTime || 0;
+    fill.style.width = (d ? (t/d*100) : 0) + "%";
+    cur.textContent = fmtTime(t);
+    if(d) dur.textContent = fmtTime(d);
+    track.setAttribute("aria-valuenow", d ? Math.round(t/d*100) : 0);
+    box.classList.toggle("playing", !lessonAudio.paused && !lessonAudio.ended);
+    btn.setAttribute("aria-label", lessonAudio.paused ? "Play lesson narration" : "Pause lesson narration");
+  }
+  btn.addEventListener("click", function(){
+    if(lessonAudio.paused){ var p = lessonAudio.play(); if(p && p.catch) p.catch(function(){}); }
+    else lessonAudio.pause();
+    paint();
+  });
+  speedBtn.addEventListener("click", function(){
+    audioRateIdx = (audioRateIdx + 1) % audioRates.length;
+    lessonAudio.playbackRate = audioRates[audioRateIdx];
+    speedBtn.textContent = audioRates[audioRateIdx] + "×";
+  });
+  function seekTo(clientX){
+    var r = track.getBoundingClientRect(), d = lessonAudio.duration || LESSON_AUDIO[lessonId] || 0;
+    if(!d) return;
+    var f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    lessonAudio.currentTime = f * d;
+    paint();
+  }
+  track.addEventListener("pointerdown", function(e){ seekTo(e.clientX); });
+  track.addEventListener("keydown", function(e){
+    var d = lessonAudio.duration || 0; if(!d) return;
+    if(e.key === "ArrowRight"){ lessonAudio.currentTime = Math.min(d, lessonAudio.currentTime + 10); paint(); }
+    if(e.key === "ArrowLeft"){ lessonAudio.currentTime = Math.max(0, lessonAudio.currentTime - 10); paint(); }
+  });
+  lessonAudio.onloadedmetadata = paint;
+  lessonAudio.ontimeupdate = paint;
+  lessonAudio.onplay = paint;
+  lessonAudio.onpause = paint;
+  lessonAudio.onended = paint;
+  paint();
+}
 function selectLesson(lessonId){
   state.currentLesson = lessonId;
   var fl = flatLessons[lessonIndex[lessonId]];
@@ -1803,6 +1892,7 @@ function selectLesson(lessonId){
 function renderReader(){
   var fl = flatLessons[lessonIndex[state.currentLesson]];
   var m = fl.mod, l = fl.lesson, idx = lessonIndex[l.id];
+  if(audioLessonId && audioLessonId !== l.id) stopLessonAudio();
   var prev = idx>0 ? flatLessons[idx-1] : null;
   var next = idx<flatLessons.length-1 ? flatLessons[idx+1] : null;
   var done = !!state.completed[l.id];
@@ -1810,6 +1900,13 @@ function renderReader(){
     '<div class="crumb"><span>Module '+m.number+'</span><span class="sep" aria-hidden="true">·</span><span class="crumb-ref">'+icon(refIcon(l.ref))+esc(sectionLabel(l.ref))+'</span><span class="sep" aria-hidden="true">·</span><span>'+l.minutes+' min read</span></div>' +
     '<h2>'+esc(l.title)+'</h2>' +
     '<p class="src">From '+esc(prettySource(m.source))+' — feeds the '+m.eco.map(function(e){return ECO_LABELS[e];}).join(" &amp; ")+' domain'+(m.eco.length>1?"s":"")+'.</p>' +
+    '<div class="listen" id="listenBox">' +
+      '<button class="play-btn" id="listenBtn" type="button" aria-label="Play lesson narration"><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg></button>' +
+      '<div class="l-main"><p class="l-title">Listen to this lesson</p><p class="l-sub">Narrated by your teacher — the full lesson, key points, and exam tip.</p>' +
+      '<div class="l-track" id="listenTrack" role="slider" aria-label="Narration progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="l-fill" id="listenFill"></div></div>' +
+      '<div class="l-times"><span id="listenCur">0:00</span><span id="listenDur">'+fmtTime(LESSON_AUDIO[l.id]||0)+'</span></div></div>' +
+      '<button class="l-speed" id="listenSpeed" type="button" aria-label="Playback speed">1×</button>' +
+    '</div>' +
     '<div class="body">'+ l.body.map(function(p){ return "<p>"+esc(p)+"</p>"; }).join("") +'</div>' +
     '<div class="kp"><h3>'+icon("bookmark")+'Key points to retain</h3><ul>'+ l.keyPoints.map(function(k){ return "<li>"+esc(k)+"</li>"; }).join("") +'</ul></div>' +
     '<div class="tip"><span class="tip-head" style="font-weight:700;color:var(--amber);display:inline-flex;vertical-align:-3px;margin-right:6px">'+icon("lightbulb")+'Exam lens</span>'+esc(l.examTip)+'</div>' +
@@ -1820,6 +1917,7 @@ function renderReader(){
       '<button class="btn ghost small" data-checkpoint="'+m.id+'">'+icon("clipboard-check")+'Module checkpoint</button>' +
       (next ? '<button class="btn small" data-nav-lesson="'+next.lesson.id+'">Next lesson'+icon("arrow-right")+'</button>' : '') +
     '</div>';
+  wireLessonAudio(l.id);
   document.getElementById("markBtn").addEventListener("click", function(){
     if(state.completed[l.id]) delete state.completed[l.id]; else state.completed[l.id] = true;
     saveState();
