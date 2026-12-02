@@ -1900,16 +1900,16 @@ function openModuleInCourse(modId, firstLesson){
    One pre-recorded narration per lesson in each of two teacher voices:
    Aria (female), hosted on Cloudflare R2
    (https://pub-22580961b49343fea5c116db08ae1897.r2.dev/<lesson-id>.mp3),
-   and Helio (male), hosted on R2 under male/ (https://pub-22580961b49343fea5c116db08ae1897.r2.dev/male/<lesson-id>.mp3).
+   and Helio (male), also hosted on Cloudflare R2
+   (https://pub-22580961b49343fea5c116db08ae1897.r2.dev/male/<lesson-id>.mp3).
    LESSON_AUDIO / LESSON_AUDIO_M map lesson id -> duration in seconds,
    measured from the files. */
 var LESSON_AUDIO = {"appendices-1":87,"appendices-2":151,"appendices-3":83,"appendices-4":181,"artifacts-1":89,"artifacts-2":101,"artifacts-3":93,"artifacts-4":109,"artifacts-5":103,"artifacts-6":96,"dom-delivery-1":81,"dom-delivery-2":234,"dom-delivery-3":91,"dom-delivery-4":76,"dom-lifecycle-1":97,"dom-lifecycle-2":239,"dom-lifecycle-3":95,"dom-lifecycle-4":93,"dom-measurement-1":85,"dom-measurement-2":206,"dom-measurement-3":107,"dom-measurement-4":87,"dom-measurement-5":82,"dom-planning-1":87,"dom-planning-2":95,"dom-planning-3":115,"dom-planning-4":92,"dom-planning-5":87,"dom-planning-6":97,"dom-stakeholder-1":84,"dom-stakeholder-2":92,"dom-stakeholder-3":75,"dom-team-1":81,"dom-team-2":71,"dom-team-3":80,"dom-team-4":168,"dom-team-5":90,"dom-team-6":76,"dom-uncertainty-1":92,"dom-uncertainty-2":111,"dom-uncertainty-3":107,"dom-uncertainty-4":86,"dom-work-1":80,"dom-work-2":82,"dom-work-3":97,"dom-work-4":91,"dom-work-5":80,"methods-1":80,"methods-2":247,"methods-3":87,"methods-4":94,"models-1":79,"models-2":88,"models-3":103,"models-4":95,"models-5":98,"models-6":91,"prin-1":80,"prin-10":86,"prin-11":80,"prin-12":81,"prin-2":73,"prin-3":72,"prin-4":69,"prin-5":78,"prin-6":85,"prin-7":78,"prin-8":78,"prin-9":88,"std-foundations-1":80,"std-foundations-2":115,"std-foundations-3":83,"std-foundations-4":157,"std-value-1":97,"std-value-2":74,"std-value-3":97,"std-value-4":98,"std-value-5":131,"tailoring-1":87,"tailoring-2":87,"tailoring-3":92,"tailoring-4":95};
 var lessonAudio = new Audio();
 lessonAudio.preload = "none";
 var audioLessonId = null, audioRates = [1, 1.25, 1.5, 0.75], audioRateIdx = 0;
-/* Two narrator voices: Aria (female, hosted on R2) and Helio (male,
-   hosted on R2 under male/). state.voice remembers
-   the learner's choice across lessons. */
+/* Two narrator voices: Aria (female) and Helio (male), both hosted on
+   Cloudflare R2. state.voice remembers the learner's choice across lessons. */
 var LESSON_AUDIO_M = {"appendices-1":76,"appendices-2":79,"appendices-3":72,"appendices-4":103,"artifacts-1":80,"artifacts-2":88,"artifacts-3":80,"artifacts-4":100,"artifacts-5":93,"artifacts-6":89,"dom-delivery-1":72,"dom-delivery-2":79,"dom-delivery-3":83,"dom-delivery-4":66,"dom-lifecycle-1":82,"dom-lifecycle-2":160,"dom-lifecycle-3":86,"dom-lifecycle-4":79,"dom-measurement-1":74,"dom-measurement-2":203,"dom-measurement-3":125,"dom-measurement-4":80,"dom-measurement-5":75,"dom-planning-1":75,"dom-planning-2":77,"dom-planning-3":96,"dom-planning-4":81,"dom-planning-5":77,"dom-planning-6":89,"dom-stakeholder-1":76,"dom-stakeholder-2":87,"dom-stakeholder-3":66,"dom-team-1":71,"dom-team-2":62,"dom-team-3":71,"dom-team-4":92,"dom-team-5":81,"dom-team-6":66,"dom-uncertainty-1":83,"dom-uncertainty-2":98,"dom-uncertainty-3":97,"dom-uncertainty-4":75,"dom-work-1":71,"dom-work-2":71,"dom-work-3":86,"dom-work-4":82,"dom-work-5":69,"methods-1":72,"methods-2":91,"methods-3":79,"methods-4":85,"models-1":68,"models-2":77,"models-3":98,"models-4":90,"models-5":89,"models-6":81,"prin-1":65,"prin-10":74,"prin-11":67,"prin-12":69,"prin-2":63,"prin-3":61,"prin-4":59,"prin-5":67,"prin-6":69,"prin-7":68,"prin-8":66,"prin-9":76,"std-foundations-1":69,"std-foundations-2":104,"std-foundations-3":77,"std-foundations-4":149,"std-value-1":89,"std-value-2":63,"std-value-3":87,"std-value-4":86,"std-value-5":154,"tailoring-1":77,"tailoring-2":78,"tailoring-3":83,"tailoring-4":86};
 function audioSrcFor(lessonId){
   return state.voice === "helio" ? "https://pub-22580961b49343fea5c116db08ae1897.r2.dev/male/" + lessonId + ".mp3"
@@ -1919,7 +1919,7 @@ function audioDurFor(lessonId){
   return state.voice === "helio" ? (LESSON_AUDIO_M[lessonId] || 0) : (LESSON_AUDIO[lessonId] || 0);
 }
 function audioKeyFor(lessonId){ return (state.voice || "aria") + ":" + lessonId; }
-function fmtTime(s){ s = Math.max(0, Math.round(s||0)); return Math.floor(s/60) + ":" + ("0" + (s%60)).slice(-2); }
+function fmtTime(s){ s = Math.max(0, Math.round(s||0)); var m = Math.floor(s/60), r = s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
 function stopLessonAudio(){
   lessonAudio.pause();
   audioLessonId = null;
@@ -2023,7 +2023,7 @@ function renderReader(){
       '<button class="play-btn" id="listenBtn" type="button" aria-label="Play lesson narration"><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg></button>' +
       '<div class="l-main"><p class="l-title">Listen to this lesson</p><p class="l-sub">Professional narration · Full lesson, key points and exam tip</p>' +
       '<div class="l-track" id="listenTrack" role="slider" aria-label="Narration progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="l-fill" id="listenFill"></div></div>' +
-      '<div class="l-times"><span id="listenCur">0:00</span><span id="listenDur">'+fmtTime(audioDurFor(l.id))+'</span></div></div>' +
+      '<div class="l-times"><span id="listenCur">00:00</span><span id="listenDur">'+fmtTime(audioDurFor(l.id))+'</span></div></div>' +
       '<div class="l-side"><select class="l-voice" id="listenVoice" aria-label="Narrator voice"><option value="aria">Aria — Female</option><option value="helio">Helio — Male</option></select><button class="l-speed" id="listenSpeed" type="button" aria-label="Playback speed">1×</button></div>' +
     '</div>' +
     '<div class="body">'+ l.body.map(function(p){ return "<p>"+esc(p)+"</p>"; }).join("") +'</div>' +
