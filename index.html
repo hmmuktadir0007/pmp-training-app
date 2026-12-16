@@ -2177,10 +2177,10 @@ var LESSON_AUDIO_M = {"appendices-1":76,"appendices-2":79,"appendices-3":72,"app
    and video with the site, under /media/ (Pages), in the two lesson
    voices: female (Kokoro af_heart) and male (Kokoro Michael/Fenrir
    blend). LOCAL_MEDIA maps lesson id -> {f, m} durations in seconds. */
-var LOCAL_MEDIA = {"std-foundations-1":{"f":412,"m":401},"std-foundations-2":{"f":336,"m":326},"std-foundations-3":{"f":341,"m":335},"std-foundations-4":{"f":343,"m":324}};
+var LOCAL_MEDIA = {"std-foundations-1":{"f":425,"m":442},"std-foundations-2":{"f":346,"m":357},"std-foundations-3":{"f":355,"m":367},"std-foundations-4":{"f":361,"m":373}};
 function localVoiceDir(){ return state.voice === "helio" ? "male" : "female"; }
 function audioSrcFor(lessonId){
-  if(LOCAL_MEDIA[lessonId]) return "/media/audio/" + localVoiceDir() + "/" + lessonId + ".mp3";
+  if(LOCAL_MEDIA[lessonId]) return "/media/audio/" + localVoiceDir() + "/" + lessonId + ".mp3?v=2";
   return state.voice === "helio" ? "https://pub-22580961b49343fea5c116db08ae1897.r2.dev/male/" + lessonId + ".mp3"
     : "https://pub-22580961b49343fea5c116db08ae1897.r2.dev/" + lessonId + ".mp3";
 }
@@ -2210,7 +2210,7 @@ function stopLessonAudio(){
 var VIDEO_R2_BASE = "https://pub-22580961b49343fea5c116db08ae1897.r2.dev/video/";
 var videoLessonId = null, videoFailed = false;
 function videoSrcFor(lessonId){
-  if(typeof LOCAL_MEDIA !== "undefined" && LOCAL_MEDIA[lessonId]) return "/media/video/" + localVoiceDir() + "/" + lessonId + ".mp4";
+  if(typeof LOCAL_MEDIA !== "undefined" && LOCAL_MEDIA[lessonId]) return "/media/video/" + localVoiceDir() + "/" + lessonId + ".mp4?v=2";
   return VIDEO_R2_BASE + lessonId + ".mp4";
 }
 function pauseLessonVideo(){
